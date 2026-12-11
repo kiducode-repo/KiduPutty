@@ -1,5 +1,8 @@
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
+set_property(SOURCE putty.rc puttytel.rc pterm.rc APPEND PROPERTY
+  OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/putty-common.rc2")
+
 add_sources_from_current_dir(utils
   utils/agent_mutex_name.c
   utils/agent_named_pipe_name.c
@@ -21,6 +24,7 @@ add_sources_from_current_dir(utils
   utils/gui-timing.c
   utils/interprocess_mutex.c
   utils/is_console_handle.c
+  utils/kidutheme.c
   utils/load_system32_dll.c
   utils/ltime.c
   utils/makedlgitemborderless.c
@@ -85,7 +89,7 @@ add_dependencies(pageant generated_licence_h)
 target_link_libraries(pageant
   guimisc eventloop agent network crypto utils
   ${platform_libraries})
-set_target_properties(pageant PROPERTIES WIN32_EXECUTABLE ON)
+set_target_properties(pageant PROPERTIES WIN32_EXECUTABLE ON OUTPUT_NAME kidupageant)
 installed_program(pageant)
 
 add_sources_from_current_dir(plink no-jump-list.c nohelp.c plink.rc)
@@ -105,14 +109,48 @@ add_executable(putty
   help.c
   ${CMAKE_SOURCE_DIR}/stubs/no-console.c
   putty.rc)
-be_list(putty PuTTY SSH SERIAL OTHERBACKENDS)
+be_list(putty KiduPuTTY SSH SERIAL OTHERBACKENDS)
 add_dependencies(putty generated_licence_h)
 target_link_libraries(putty
   guiterminal guimisc eventloop sshclient otherbackends settings network crypto
   utils
   ${platform_libraries})
-set_target_properties(putty PROPERTIES WIN32_EXECUTABLE ON)
+set_target_properties(putty PROPERTIES WIN32_EXECUTABLE ON OUTPUT_NAME kiduputty)
 installed_program(putty)
+
+# The Windows helper runs on the inbox .NET Framework. Cross builds can
+# provide Mono's mcs via KIDU_MCP_COMPILER.
+find_program(KIDU_MCP_COMPILER NAMES csc.exe mcs
+  HINTS "$ENV{WINDIR}/Microsoft.NET/Framework64/v4.0.30319"
+        "$ENV{WINDIR}/Microsoft.NET/Framework/v4.0.30319"
+  NO_CMAKE_FIND_ROOT_PATH)
+if(KIDU_MCP_COMPILER)
+  set(mcp_default ON)
+else()
+  set(mcp_default OFF)
+endif()
+option(KIDU_MCP "Build the Windows MCP server and its settings panel" ${mcp_default})
+if(KIDU_MCP)
+  if(NOT KIDU_MCP_COMPILER)
+    message(FATAL_ERROR "KIDU_MCP requires .NET Framework csc or Mono mcs")
+  endif()
+  set(mcp_dir "${CMAKE_BINARY_DIR}")
+  if(CMAKE_CONFIGURATION_TYPES)
+    set(mcp_dir "${mcp_dir}/${CMAKE_CFG_INTDIR}")
+  endif()
+  set(mcp_exe "${mcp_dir}/kiduputty-mcp.exe")
+  add_custom_command(OUTPUT "${mcp_exe}"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${mcp_dir}"
+    COMMAND "${KIDU_MCP_COMPILER}" -nologo -target:winexe -optimize+
+            -reference:System.Web.Extensions.dll "-out:${mcp_exe}"
+            kidumcp.cs
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    DEPENDS kidumcp.cs VERBATIM)
+  add_custom_target(kidu_mcp DEPENDS "${mcp_exe}")
+  add_dependencies(putty kidu_mcp)
+  target_compile_definitions(guiterminal PRIVATE KIDU_MCP)
+  file(APPEND "${CMAKE_BINARY_DIR}/shipped.txt" "kiduputty-mcp.exe\n")
+endif()
 
 add_executable(puttytel
   window.c
@@ -126,12 +164,12 @@ add_executable(puttytel
   ${CMAKE_SOURCE_DIR}/proxy/nocproxy.c
   ${CMAKE_SOURCE_DIR}/proxy/nosshproxy.c
   puttytel.rc)
-be_list(puttytel PuTTYtel SERIAL OTHERBACKENDS)
+be_list(puttytel KiduPuTTYtel SERIAL OTHERBACKENDS)
 add_dependencies(puttytel generated_licence_h)
 target_link_libraries(puttytel
   guiterminal guimisc eventloop otherbackends settings network utils
   ${platform_libraries})
-set_target_properties(puttytel PROPERTIES WIN32_EXECUTABLE ON)
+set_target_properties(puttytel PROPERTIES WIN32_EXECUTABLE ON OUTPUT_NAME kiduputtytel)
 installed_program(puttytel)
 
 add_executable(puttygen
@@ -149,7 +187,7 @@ add_dependencies(puttygen generated_licence_h)
 target_link_libraries(puttygen
   keygen guimisc crypto utils
   ${platform_libraries})
-set_target_properties(puttygen PROPERTIES WIN32_EXECUTABLE ON)
+set_target_properties(puttygen PROPERTIES WIN32_EXECUTABLE ON OUTPUT_NAME kiduputtygen)
 installed_program(puttygen)
 
 if(HAVE_CONPTY)
@@ -165,12 +203,12 @@ if(HAVE_CONPTY)
     ${CMAKE_SOURCE_DIR}/stubs/no-dit.c
     ${CMAKE_SOURCE_DIR}/proxy/nosshproxy.c
     pterm.rc)
-  be_list(pterm pterm)
+  be_list(pterm kidupterm)
   add_dependencies(pterm generated_licence_h)
   target_link_libraries(pterm
     guiterminal guimisc eventloop settings network utils
     ${platform_libraries})
-  set_target_properties(pterm PROPERTIES WIN32_EXECUTABLE ON)
+  set_target_properties(pterm PROPERTIES WIN32_EXECUTABLE ON OUTPUT_NAME kidupterm)
   installed_program(pterm)
 else()
   message("ConPTY not available; cannot build Windows pterm")

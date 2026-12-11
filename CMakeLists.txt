@@ -140,7 +140,8 @@ add_executable(plink
 # dependent, so that it only sets the SERIAL option on platforms where
 # that backend exists. For the moment, though, we have serial port
 # backends for both our platforms, so we can do this unconditionally.
-be_list(plink Plink SSH SERIAL OTHERBACKENDS)
+be_list(plink KiduPlink SSH SERIAL OTHERBACKENDS)
+set_target_properties(plink PROPERTIES OUTPUT_NAME kiduplink)
 target_link_libraries(plink
   eventloop noterminal console sshclient otherbackends settings network crypto
   utils
@@ -149,7 +150,8 @@ installed_program(plink)
 
 add_executable(pscp
   pscp.c)
-be_list(pscp PSCP SSH)
+be_list(pscp KiduPSCP SSH)
+set_target_properties(pscp PROPERTIES OUTPUT_NAME kidupscp)
 target_link_libraries(pscp
   sftpclient eventloop console sshclient settings network crypto utils
   ${platform_libraries})
@@ -157,7 +159,8 @@ installed_program(pscp)
 
 add_executable(psftp
   psftp.c)
-be_list(psftp PSFTP SSH)
+be_list(psftp KiduPSFTP SSH)
+set_target_properties(psftp PROPERTIES OUTPUT_NAME kidupsftp)
 target_link_libraries(psftp
   sftpclient eventloop console sshclient settings network crypto utils
   ${platform_libraries})
@@ -170,6 +173,7 @@ add_executable(psocks
   proxy/nocproxy.c
   proxy/nosshproxy.c
   ssh/portfwd.c)
+set_target_properties(psocks PROPERTIES OUTPUT_NAME kidupsocks)
 target_link_libraries(psocks
   eventloop console network utils
   ${platform_libraries})

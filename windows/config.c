@@ -40,6 +40,70 @@ static void variable_pitch_handler(dlgcontrol *ctrl, dlgparam *dlg,
     }
 }
 
+#ifdef KIDU_MCP
+/* All actions use the helper beside this executable, independent of PATH. */
+static DWORD mcp_command(const wchar_t *args)
+{
+    wchar_t *path = snewn(32768, wchar_t);
+    DWORD length = GetModuleFileNameW(NULL, path, 32768), result = 2;
+    if (length && length < 32768) {
+        wchar_t *leaf = wcsrchr(path, L'\\');
+        if (leaf && (size_t)(leaf - path) + 18 < 32768) {
+            wcscpy(leaf + 1, L"kiduputty-mcp.exe");
+            STARTUPINFOW si = { sizeof(si) };
+            PROCESS_INFORMATION pi;
+            wchar_t cmd[64] = L"kiduputty-mcp.exe ";
+            wcscat(cmd, args);
+            if (CreateProcessW(path, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW,
+                               NULL, NULL, &si, &pi)) {
+                if (WaitForSingleObject(pi.hProcess, 8000) == WAIT_OBJECT_0)
+                    GetExitCodeProcess(pi.hProcess, &result);
+                CloseHandle(pi.hProcess);
+                CloseHandle(pi.hThread);
+            }
+        }
+    }
+    sfree(path);
+    return result;
+}
+
+static void mcp_mode_handler(dlgcontrol *ctrl, dlgparam *dlg, void *data, int event)
+{
+    static const wchar_t *const modes[] = {
+        L"--configure 0", L"--configure 1", L"--configure 2", L"--configure 3"
+    };
+    if (event == EVENT_VALCHANGE) {
+        int index = dlg_radiobutton_get(ctrl, dlg);
+        if (index >= 0 && index < lenof(modes) && mcp_command(modes[index]))
+            dlg_error_msg(dlg, "Could not apply the MCP startup mode. Check that "
+                          "kiduputty-mcp.exe is installed beside KiduPuTTY.");
+    }
+    if (event == EVENT_REFRESH || event == EVENT_VALCHANGE) {
+        DWORD mode = 0;
+        HKEY key = open_regkey_ro(HKEY_CURRENT_USER, PUTTY_REG_POS "\\MCP");
+        if (key) {
+            get_reg_dword(key, "StartupMode", &mode);
+            close_regkey(key);
+        }
+        dlg_radiobutton_set(ctrl, dlg, mode < lenof(modes) ? mode : 0);
+    }
+}
+
+static void mcp_action_handler(dlgcontrol *ctrl, dlgparam *dlg, void *data, int event)
+{
+    if (event != EVENT_ACTION)
+        return;
+    DWORD result = mcp_command(ctrl->context.i == 0 ? L"--start" :
+                               ctrl->context.i == 1 ? L"--stop" : L"--status");
+    if (ctrl->context.i == 2 && result < 2)
+        message_box(NULL, result ? "The MCP server is stopped." : "The MCP server is running.",
+                    "KiduPuTTY MCP", MB_OK, false, 0);
+    else if (result)
+        dlg_error_msg(dlg, "MCP operation failed. Check the startup mode and "
+                      "that kiduputty-mcp.exe is installed beside KiduPuTTY.");
+}
+#endif
+
 void win_setup_config_box(struct controlbox *b, HWND *hwndp, bool has_help,
                           bool midsession, int protocol)
 {
@@ -48,6 +112,30 @@ void win_setup_config_box(struct controlbox *b, HWND *hwndp, bool has_help,
     struct controlset *s;
     dlgcontrol *c;
     char *str;
+
+#ifdef KIDU_MCP
+    if (!strcmp(appname, "KiduPuTTY")) {
+        const char *panel = "Session/MCP Server";
+        ctrl_settitle(b, panel, "MCP server settings");
+        s = ctrl_getset(b, panel, "startup", "Background server");
+        ctrl_text(s, "Changes apply immediately for this Windows user across all sessions.",
+                  HELPCTX(no_help));
+        ctrl_radiobuttons(s, "Startup mode", 'm', 1, HELPCTX(no_help), mcp_mode_handler, I(0),
+                          "Disabled", I(0), "Manual", I(1),
+                          "When an agent connects", I(2), "At Windows sign-in", I(3));
+        ctrl_columns(s, 3, 33, 33, 34);
+        c = ctrl_pushbutton(s, "Start", 's', HELPCTX(no_help), mcp_action_handler, I(0));
+        c->column = 0;
+        c = ctrl_pushbutton(s, "Stop", 't', HELPCTX(no_help), mcp_action_handler, I(1));
+        c->column = 1;
+        c = ctrl_pushbutton(s, "Check status", NO_SHORTCUT, HELPCTX(no_help), mcp_action_handler, I(2));
+        c->column = 2;
+        s = ctrl_getset(b, panel, "clients", "Agent connection");
+        ctrl_text(s, "Choose a local stdio server in your agent and select kiduputty-mcp.exe "
+                  "from the KiduPuTTY folder. The list_sessions tool returns saved session names.",
+                  HELPCTX(no_help));
+    }
+#endif
 
     if (!midsession) {
         /*

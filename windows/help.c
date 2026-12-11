@@ -101,7 +101,7 @@ static bool load_chm_resource(void)
 
     for (uint64_t counter = 0;; counter++) {
         filename = dupprintf(
-            "%s\\putty_%lu_%"PRIu64".chm", tempdir, pid, counter);
+            "%s\\kiduputty_%lu_%"PRIu64".chm", tempdir, pid, counter);
         filehandle = CreateFile(
             filename, GENERIC_WRITE, FILE_SHARE_READ,
             NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -144,8 +144,8 @@ static bool load_chm_resource(void)
 static bool find_chm_from_installation(void)
 {
     static const char *const reg_paths[] = {
-        "Software\\SimonTatham\\PuTTY64\\CHMPath",
-        "Software\\SimonTatham\\PuTTY\\CHMPath",
+        "Software\\KiduPuTTY\\KiduPuTTY64\\CHMPath",
+        "Software\\KiduPuTTY\\KiduPuTTY\\CHMPath",
     };
 
     for (size_t i = 0; i < lenof(reg_paths); i++) {

@@ -188,10 +188,15 @@
               the more obscure things like LICENCE are just there for
               the sake of being _somewhere_ and don't rate a shortcut.
           -->
+          <?ifndef KiduNoMCP ?>
+          <Component Id="KiduMcp_Component" Guid="*">
+            <File Id="KiduMcp_File" Source="$(var.Builddir)kiduputty-mcp.exe" KeyPath="yes" />
+          </Component>
+          <?endif?>
           <Component Id="PuTTY_Component"
                      Guid="$(var.PuTTY_Component_GUID)">
             <File Id="PuTTY_File"
-                  Source="$(var.Builddir)putty.exe" KeyPath="yes">
+                  Source="$(var.Builddir)kiduputty.exe" KeyPath="yes">
               <Shortcut Id="startmenuPuTTY" Directory="ProgramMenuDir"
                         WorkingDirectory="INSTALLDIR"
                         Name="PuTTY" Advertise="no">
@@ -208,7 +213,7 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
           <Component Id="Pageant_Component"
                      Guid="$(var.Pageant_Component_GUID)">
             <File Id="Pageant_File"
-                  Source="$(var.Builddir)pageant.exe" KeyPath="yes">
+                  Source="$(var.Builddir)kidupageant.exe" KeyPath="yes">
               <Shortcut Id="startmenuPageant" Directory="ProgramMenuDir"
                         WorkingDirectory="INSTALLDIR"
                         Name="Pageant" Advertise="no" />
@@ -217,7 +222,7 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
           <Component Id="PSFTP_Component"
                      Guid="$(var.PSFTP_Component_GUID)">
             <File Id="PSFTP_File"
-                  Source="$(var.Builddir)psftp.exe" KeyPath="yes">
+                  Source="$(var.Builddir)kidupsftp.exe" KeyPath="yes">
               <Shortcut Id="startmenuPSFTP" Directory="ProgramMenuDir"
                         WorkingDirectory="INSTALLDIR"
                         Name="PSFTP" Advertise="no" />
@@ -226,7 +231,7 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
           <Component Id="PuTTYgen_Component"
                      Guid="$(var.PuTTYgen_Component_GUID)">
             <File Id="PuTTYgen_File"
-                  Source="$(var.Builddir)puttygen.exe" KeyPath="yes">
+                  Source="$(var.Builddir)kiduputtygen.exe" KeyPath="yes">
               <Shortcut Id="startmenuPuTTYgen" Directory="ProgramMenuDir"
                         WorkingDirectory="INSTALLDIR"
                         Name="PuTTYgen" Advertise="no" />
@@ -235,12 +240,12 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
           <Component Id="Plink_Component"
                      Guid="$(var.Plink_Component_GUID)">
             <File Id="Plink_File"
-                  Source="$(var.Builddir)plink.exe" KeyPath="yes" />
+                  Source="$(var.Builddir)kiduplink.exe" KeyPath="yes" />
           </Component>
           <Component Id="PSCP_Component"
                      Guid="$(var.PSCP_Component_GUID)">
             <File Id="PSCP_File"
-                  Source="$(var.Builddir)pscp.exe" KeyPath="yes" />
+                  Source="$(var.Builddir)kidupscp.exe" KeyPath="yes" />
           </Component>
 
           <Component Id="HelpFile_Component"
@@ -358,7 +363,7 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
         <Component Id="Desktop_Shortcut_Component"
                    Guid="$(var.Desktop_Shortcut_Component_GUID)">
           <Shortcut Id="DesktopPuTTY"
-                    WorkingDirectory="INSTALLDIR" Target="[INSTALLDIR]putty.exe"
+                    WorkingDirectory="INSTALLDIR" Target="[INSTALLDIR]kiduputty.exe"
                     Name="$(var.ProgramName)" Advertise="no">
             <!-- Set AppUserModelId to match what PuTTY sets at
                  runtime. I don't know if this does anything directly
@@ -435,6 +440,9 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
     -->
     <Feature Id="FilesFeature" Level="1" Absent="disallow" AllowAdvertise="no"
              Title="Install PuTTY files">
+      <?ifndef KiduNoMCP ?>
+      <ComponentRef Id="KiduMcp_Component" />
+      <?endif?>
       <ComponentRef Id="PuTTY_Component" />
       <ComponentRef Id="Pageant_Component" />
       <ComponentRef Id="PSFTP_Component" />

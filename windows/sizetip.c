@@ -7,6 +7,7 @@
 #include <tchar.h>
 
 #include "putty.h"
+#include "utils/kidutheme.h"
 
 static ATOM tip_class = 0;
 
@@ -128,8 +129,8 @@ void UpdateSizeTip(HWND src, int cx, int cy)
 
         /* Prepare other GDI objects and drawing info */
 
-        tip_bg = GetSysColor(COLOR_INFOBK);
-        tip_text = GetSysColor(COLOR_INFOTEXT);
+        tip_bg = KIDU_BG_PANEL;
+        tip_text = KIDU_TEXT_PRIMARY;
 
         memset(&nci, 0, sizeof(NONCLIENTMETRICS));
         nci.cbSize = sizeof(NONCLIENTMETRICS);

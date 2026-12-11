@@ -187,11 +187,11 @@ void centre_window(HWND hwnd);
     (p_##name = module ?                                \
      (t_##name) GetProcAddress(module, #name) : NULL)
 
-#define PUTTY_REG_POS "Software\\SimonTatham\\PuTTY"
-#define PUTTY_REG_PARENT "Software\\SimonTatham"
-#define PUTTY_REG_PARENT_CHILD "PuTTY"
+#define PUTTY_REG_POS "Software\\KiduPuTTY\\KiduPuTTY"
+#define PUTTY_REG_PARENT "Software\\KiduPuTTY"
+#define PUTTY_REG_PARENT_CHILD "KiduPuTTY"
 #define PUTTY_REG_GPARENT "Software"
-#define PUTTY_REG_GPARENT_CHILD "SimonTatham"
+#define PUTTY_REG_GPARENT_CHILD "KiduPuTTY"
 
 /* Result values for the jumplist registry functions. */
 #define JUMPLISTREG_OK 0

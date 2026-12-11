@@ -2528,9 +2528,9 @@ size_t sftp_sendbuffer(void)
  */
 static void usage(void)
 {
-    printf("PuTTY Secure File Transfer (SFTP) client\n");
+    printf("KiduPSFTP: KiduPuTTY Secure File Transfer (SFTP) client\n");
     printf("%s\n", ver);
-    printf("Usage: psftp [options] [user@]host\n");
+    printf("Usage: kidupsftp [options] [user@]host\n");
     printf("Options:\n");
     printf("  -V        print version information and exit\n");
     printf("  -pgpfp    print PGP key fingerprints and exit\n");
@@ -2548,8 +2548,8 @@ static void usage(void)
     printf("  -4 -6     force use of IPv4 or IPv6\n");
     printf("  -C        enable compression\n");
     printf("  -i key    private key file for user authentication\n");
-    printf("  -noagent  disable use of Pageant\n");
-    printf("  -agent    enable use of Pageant\n");
+    printf("  -noagent  disable use of KiduPageant/Pageant\n");
+    printf("  -agent    enable use of KiduPageant/Pageant\n");
     printf("  -no-trivial-auth\n");
     printf("            disconnect if SSH authentication succeeds trivially\n");
     printf("  -hostkey keyid\n");
@@ -2572,7 +2572,7 @@ static void usage(void)
 static void version(void)
 {
     char *buildinfo_text = buildinfo("\n");
-    printf("psftp: %s\n%s\n", ver, buildinfo_text);
+    printf("kidupsftp: %s\n%s\n", ver, buildinfo_text);
     sfree(buildinfo_text);
     exit(0);
 }
@@ -2776,11 +2776,11 @@ static int psftp_connect(char *userhost, char *user, int portnumber)
 void cmdline_error(const char *p, ...)
 {
     va_list ap;
-    fprintf(stderr, "psftp: ");
+    fprintf(stderr, "kidupsftp: ");
     va_start(ap, p);
     vfprintf(stderr, p, ap);
     va_end(ap);
-    fprintf(stderr, "\n       try typing \"psftp -h\" for help\n");
+    fprintf(stderr, "\n           try typing \"kidupsftp -h\" for help\n");
     exit(1);
 }
 
@@ -2899,7 +2899,7 @@ int psftp_main(CmdlineArgList *arglist)
         if (do_sftp_init())
             return 1;
     } else {
-        printf("psftp: no hostname specified; use \"open host.name\""
+        printf("kidupsftp: no hostname specified; use \"open host.name\""
                " to connect\n");
     }
 

@@ -2710,7 +2710,7 @@ void setup_config_box(struct controlbox *b, bool midsession,
         }
 
         if (!midsession) {
-            s = ctrl_getset(b, "Connection/SSH", "sharing", "Sharing an SSH connection between PuTTY tools");
+            s = ctrl_getset(b, "Connection/SSH", "sharing", "Sharing an SSH connection between KiduPuTTY tools");
 
             ctrl_checkbox(s, "Share SSH connections if possible", 's',
                           HELPCTX(ssh_share),
@@ -2723,7 +2723,7 @@ void setup_config_box(struct controlbox *b, bool midsession,
                           HELPCTX(ssh_share),
                           conf_checkbox_handler,
                           I(CONF_ssh_connection_sharing_upstream));
-            ctrl_checkbox(s, "Downstream (connecting to the upstream PuTTY)", 'd',
+            ctrl_checkbox(s, "Downstream (connecting to the upstream KiduPuTTY)", 'd',
                           HELPCTX(ssh_share),
                           conf_checkbox_handler,
                           I(CONF_ssh_connection_sharing_downstream));

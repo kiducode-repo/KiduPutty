@@ -825,6 +825,13 @@ void cleanup_all(void)
      */
     clear_jumplist();
 
+    HKEY run = open_regkey_rw(HKEY_CURRENT_USER,
+                              "Software\\Microsoft\\Windows\\CurrentVersion\\Run");
+    if (run) {
+        RegDeleteValueA(run, "KiduPuTTY MCP");
+        close_regkey(run);
+    }
+
     /* ------------------------------------------------------------
      * Destroy all registry information associated with PuTTY.
      */

@@ -6,9 +6,9 @@
 <assemblyIdentity
    version="0.0.0.0"
    processorArchitecture="*"
-   name="PuTTYtel"
+   name="KiduPuTTYtel"
    type="win32" />
-   <description>A network client and terminal emulator</description>
+   <description>KiduPuTTYtel network client and terminal emulator</description>
    <dependency>
    <dependentAssembly>
         <!-- Load Common Controls 6 instead of 5 to get WinXP native-

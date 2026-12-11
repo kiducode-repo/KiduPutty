@@ -440,7 +440,7 @@ static IShellLink *make_shell_link(const char *appname,
     sfree(param_string);
 
     if (sessionname) {
-        desc_string = dupcat("Connect to PuTTY session '", sessionname, "'");
+        desc_string = dupcat("Connect to KiduPuTTY session '", sessionname, "'");
     } else {
         assert(appname);
         desc_string = dupprintf("Run %.*s",
@@ -591,9 +591,9 @@ static void update_jumplist_from_registry(void)
         goto cleanup;
 
     /*
-     * Add task entries for PuTTYgen and Pageant.
+     * Add task entries for KiduPuTTYgen and KiduPageant.
      */
-    piterator = "Pageant.exe\0PuTTYgen.exe\0\0";
+    piterator = "kidupageant.exe\0kiduputtygen.exe\0\0";
     while (*piterator != '\0') {
         link = make_shell_link(piterator, NULL);
         if (link) {

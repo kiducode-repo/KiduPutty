@@ -19,6 +19,7 @@
 #include "putty.h"
 #include "misc.h"
 #include "dialog.h"
+#include "utils/kidutheme.h"
 
 #include <commctrl.h>
 
@@ -209,7 +210,8 @@ void combobox(struct ctlpos *cp, const char *text, int staticid, int listid)
     r.bottom = COMBOHEIGHT * 10;
     doctl(cp, r, "COMBOBOX",
           WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL |
-          CBS_DROPDOWN | CBS_HASSTRINGS, WS_EX_CLIENTEDGE, "", listid);
+          CBS_DROPDOWN | CBS_HASSTRINGS | CBS_OWNERDRAWFIXED,
+          WS_EX_CLIENTEDGE, "", listid);
     cp->ypos += COMBOHEIGHT + GAPBETWEEN;
 }
 
@@ -674,7 +676,8 @@ void staticddl(struct ctlpos *cp, const char *stext,
     r.bottom = COMBOHEIGHT*4;
     doctl(cp, r, "COMBOBOX",
           WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL |
-          CBS_DROPDOWNLIST | CBS_HASSTRINGS, WS_EX_CLIENTEDGE, "", lid);
+          CBS_DROPDOWNLIST | CBS_HASSTRINGS | CBS_OWNERDRAWFIXED,
+          WS_EX_CLIENTEDGE, "", lid);
 
     cp->ypos += height + GAPBETWEEN;
 }
@@ -707,7 +710,8 @@ void staticcombo(struct ctlpos *cp, const char *stext,
     r.bottom = COMBOHEIGHT*10;
     doctl(cp, r, "COMBOBOX",
           WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL |
-          CBS_DROPDOWN | CBS_HASSTRINGS, WS_EX_CLIENTEDGE, "", lid);
+          CBS_DROPDOWN | CBS_HASSTRINGS | CBS_OWNERDRAWFIXED,
+          WS_EX_CLIENTEDGE, "", lid);
 
     cp->ypos += height + GAPBETWEEN;
 }
@@ -735,7 +739,8 @@ void staticddlbig(struct ctlpos *cp, const char *stext,
     r.bottom = COMBOHEIGHT*4;
     doctl(cp, r, "COMBOBOX",
           WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL |
-          CBS_DROPDOWNLIST | CBS_HASSTRINGS, WS_EX_CLIENTEDGE, "", lid);
+          CBS_DROPDOWNLIST | CBS_HASSTRINGS | CBS_OWNERDRAWFIXED,
+          WS_EX_CLIENTEDGE, "", lid);
     cp->ypos += COMBOHEIGHT + GAPBETWEEN;
 }
 
@@ -791,7 +796,7 @@ void listbox(struct ctlpos *cp, const char *stext,
     doctl(cp, r, "LISTBOX",
           WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL |
           LBS_NOTIFY | LBS_HASSTRINGS | LBS_USETABSTOPS |
-          (multi ? LBS_MULTIPLESEL : 0),
+          LBS_OWNERDRAWFIXED | (multi ? LBS_MULTIPLESEL : 0),
           WS_EX_CLIENTEDGE, "", lid);
 }
 
@@ -826,7 +831,8 @@ void ersatztab(struct ctlpos *cp, const char *stext, int sid, int lid,
     r.bottom = COMBOHEIGHT * 10;
     doctl(cp, r, "COMBOBOX",
           WS_CHILD | WS_VISIBLE | WS_TABSTOP |
-          CBS_DROPDOWNLIST | CBS_HASSTRINGS, WS_EX_CLIENTEDGE, "", lid);
+          CBS_DROPDOWNLIST | CBS_HASSTRINGS | CBS_OWNERDRAWFIXED,
+          WS_EX_CLIENTEDGE, "", lid);
 
     cp->ypos += height + MEDGAP + GAPBETWEEN;
 
@@ -933,7 +939,8 @@ void prefslist(struct prefslist *hdl, struct ctlpos *cp, int lines,
             r.top = cp->ypos; r.bottom = listheight;
             HWND ctl = doctl(cp, r, "LISTBOX",
                              WS_CHILD | WS_VISIBLE | WS_TABSTOP |
-                             WS_VSCROLL | LBS_HASSTRINGS | LBS_USETABSTOPS,
+                             WS_VSCROLL | LBS_HASSTRINGS | LBS_USETABSTOPS |
+                             LBS_OWNERDRAWFIXED,
                              WS_EX_CLIENTEDGE,
                              "", listid);
             p_MakeDragList(ctl);
@@ -1660,6 +1667,8 @@ void winctrl_layout(struct dlgparam *dp, struct winctrls *wc,
                 }
                 SendDlgItemMessage(cp->hwnd, base_id+1, LB_SETTABSTOPS,
                                    ctrl->listbox.ncols-1, (LPARAM)tabarray);
+                kidutheme_set_listbox_tabs(GetDlgItem(cp->hwnd, base_id+1),
+                                           ctrl->listbox.ncols-1, tabarray);
                 sfree(tabarray);
             }
             sfree(escaped);
@@ -1835,6 +1844,8 @@ bool winctrl_handle_command(struct dlgparam *dp, UINT msg,
         return false;                  /* we have nothing to do */
 
     if (msg == WM_DRAWITEM) {
+        if (c->ctrl != NULL)
+            return false;
         /*
          * Owner-draw request for a panel title.
          */
@@ -1845,9 +1856,22 @@ bool winctrl_handle_command(struct dlgparam *dp, UINT msg,
 
         SetMapMode(hdc, MM_TEXT);      /* ensure logical units == pixels */
 
+        FillRect(hdc, &r, kidutheme_panel_brush());
+        {
+            HBRUSH hdr = CreateSolidBrush(KIDU_BG_SURFACE);
+            HPEN pen = CreatePen(PS_SOLID, 1, KIDU_BORDER);
+            HGDIOBJ ob = SelectObject(hdc, hdr);
+            HGDIOBJ op = SelectObject(hdc, pen);
+            Rectangle(hdc, r.left, r.top, r.right, r.bottom);
+            SelectObject(hdc, ob);
+            SelectObject(hdc, op);
+            DeleteObject(hdr);
+            DeleteObject(pen);
+        }
+        SetBkMode(hdc, TRANSPARENT);
+        SetTextColor(hdc, KIDU_TEXT_PRIMARY);
         GetTextExtentPoint32(hdc, (char *)c->data,
                              strlen((char *)c->data), &s);
-        DrawEdge(hdc, &r, EDGE_ETCHED, BF_ADJUST | BF_RECT);
         TextOut(hdc,
                 r.left + (r.right-r.left-s.cx)/2,
                 r.top + (r.bottom-r.top-s.cy)/2,

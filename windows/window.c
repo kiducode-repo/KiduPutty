@@ -21,6 +21,7 @@
 #include "security-api.h"
 #include "win-gui-seat.h"
 #include "tree234.h"
+#include "utils/kidutheme.h"
 
 #ifdef NO_MULTIMON
 #include <multimon.h>
@@ -602,6 +603,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
         }
         memset(&wgs->dpi_info, 0, sizeof(struct _dpi_info));
         init_dpi_info(wgs);
+        kidutheme_apply_window(wgs->term_hwnd);
         sfree(uappname);
     }
 
@@ -2311,19 +2313,19 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message,
 
                 strbuf_free(serbuf);
                 inherit_handles = true;
-                cl = dupprintf("putty %s&%p:%u", argprefix,
+                cl = dupprintf("kiduputty %s&%p:%u", argprefix,
                                filemap, (unsigned)size);
             } else if (wParam == IDM_SAVEDSESS) {
                 unsigned int sessno = ((lParam - IDM_SAVED_MIN)
                                        / MENU_SAVED_STEP) + 1;
                 if (sessno < (unsigned)sesslist.nsessions) {
                     const char *session = sesslist.sessions[sessno];
-                    cl = dupprintf("putty %s@%s", argprefix, session);
+                    cl = dupprintf("kiduputty %s@%s", argprefix, session);
                     inherit_handles = false;
                 } else
                     break;
             } else /* IDM_NEWSESS */ {
-                cl = dupprintf("putty%s%s",
+                cl = dupprintf("kiduputty%s%s",
                                *argprefix ? " " : "",
                                argprefix);
                 inherit_handles = false;

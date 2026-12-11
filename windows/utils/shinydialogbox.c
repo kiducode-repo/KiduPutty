@@ -14,6 +14,7 @@
  */
 
 #include "putty.h"
+#include "utils/kidutheme.h"
 
 struct ShinyDialogBoxState {
     bool ended;
@@ -45,7 +46,20 @@ static INT_PTR CALLBACK ShinyRealDlgProc(HWND hwnd, UINT msg,
                                          WPARAM wParam, LPARAM lParam)
 {
     struct ShinyDialogBoxState *state = ShinyDialogGetState(hwnd);
-    return state->proc(hwnd, msg, wParam, lParam, state->ctx);
+    INT_PTR ret = state->proc(hwnd, msg, wParam, lParam, state->ctx);
+    if (msg == WM_INITDIALOG) {
+        kidutheme_apply_window(hwnd);
+    } else if (!ret) {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res)) {
+            if (msg == WM_NOTIFY) {
+                SetWindowLongPtr(hwnd, DWLP_MSGRESULT, theme_res);
+                return TRUE;
+            }
+            return theme_res;
+        }
+    }
+    return ret;
 }
 
 int ShinyDialogBox(HINSTANCE hinst, LPCTSTR tmpl, const char *winclass,
@@ -72,7 +86,7 @@ int ShinyDialogBox(HINSTANCE hinst, LPCTSTR tmpl, const char *winclass,
     wc.hInstance = hinst;
     wc.hIcon = NULL;
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH) (COLOR_BACKGROUND +1);
+    wc.hbrBackground = kidutheme_panel_brush();
     wc.lpszMenuName = NULL;
     wc.lpszClassName = winclass;
     RegisterClass(&wc);

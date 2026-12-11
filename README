@@ -47,3 +47,34 @@ reports saying `it doesn't work' will waste your time as much as
 ours.
 
 See the file LICENCE for the licence conditions.
+
+KiduPuTTY MCP on Windows
+------------------------
+
+Open Session > MCP Server in KiduPuTTY Configuration. The setting applies
+immediately to your Windows account. Disabled is the default. Manual
+enables the Start and Stop buttons for running the background server.
+When an agent connects starts the server on the first client connection.
+At Windows sign-in starts it immediately and registers it for future logins.
+Selecting Disabled stops the server and removes its startup registration.
+Closing the GUI or disconnecting an agent leaves the daemon running.
+
+Register kiduputty-mcp.exe beside kiduputty.exe as a local stdio server
+in each coding agent. For Codex, substitute your installation path:
+
+  codex mcp add kiduputty -- "C:\Tools\KiduPuTTY\kiduputty-mcp.exe"
+
+In Antigravity IDE, open MCP Servers > Manage MCP Servers > View raw config.
+Merge this entry into the existing mcpServers object:
+
+  "kiduputty": { "command": "C:/Tools/KiduPuTTY/kiduputty-mcp.exe" }
+
+Ask the agent to list saved KiduPuTTY sessions. The list_sessions tool
+reads saved profile names from the current user's registry. Each client
+starts a stdio connector and shares one daemon per Windows logon session
+through a local named pipe.
+
+The Windows build enables MCP when it finds the .NET Framework C# compiler
+or Mono mcs. Pass -DKIDU_MCP=ON to require the feature at configure time.
+The GUI and helper must be deployed together. For a deliberately MCP-free
+WiX installer, build with -DKIDU_MCP=OFF and pass -dKiduNoMCP=yes to candle.

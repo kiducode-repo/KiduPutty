@@ -13,6 +13,7 @@
 #include "licence.h"
 #include "security-api.h"
 #include "puttygen-rc.h"
+#include "utils/kidutheme.h"
 
 #include <commctrl.h>
 
@@ -41,7 +42,7 @@ void modalfatalbox(const char *fmt, ...)
     va_start(ap, fmt);
     stuff = dupvprintf(fmt, ap);
     va_end(ap);
-    MessageBox(NULL, stuff, "PuTTYgen Fatal Error",
+    MessageBox(NULL, stuff, "KiduPuTTYgen Fatal Error",
                MB_SYSTEMMODAL | MB_ICONERROR | MB_OK);
     sfree(stuff);
     exit(1);
@@ -58,7 +59,7 @@ void nonfatal(const char *fmt, ...)
     va_start(ap, fmt);
     stuff = dupvprintf(fmt, ap);
     va_end(ap);
-    MessageBox(NULL, stuff, "PuTTYgen Error",
+    MessageBox(NULL, stuff, "KiduPuTTYgen Error",
                MB_SYSTEMMODAL | MB_ICONERROR | MB_OK);
     sfree(stuff);
 }
@@ -236,6 +237,7 @@ static INT_PTR CALLBACK PassphraseProc(HWND hwnd, UINT msg,
         burnstr(*passphrase);
         *passphrase = dupstr("");
         SetDlgItemText(hwnd, 102, *passphrase);
+        kidutheme_apply_window(hwnd);
         return 0;
       case WM_COMMAND:
         switch (LOWORD(wParam)) {
@@ -259,6 +261,12 @@ static INT_PTR CALLBACK PassphraseProc(HWND hwnd, UINT msg,
       case WM_CLOSE:
         EndDialog(hwnd, 0);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -362,6 +370,7 @@ static INT_PTR CALLBACK PPKParamsProc(HWND hwnd, UINT msg,
         buf = dupprintf("%"PRIu32, pp->params.argon2_parallelism);
         SetDlgItemText(hwnd, IDC_ARGON2_PARALLEL, buf);
         sfree(buf);
+        kidutheme_apply_window(hwnd);
 
         return 0;
       case WM_COMMAND:
@@ -457,6 +466,12 @@ static INT_PTR CALLBACK PPKParamsProc(HWND hwnd, UINT msg,
       case WM_CLOSE:
         EndDialog(hwnd, 0);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -483,6 +498,7 @@ static INT_PTR CALLBACK LicenceProc(HWND hwnd, UINT msg,
                        rd.right - rd.left, rd.bottom - rd.top, true);
 
         SetDlgItemText(hwnd, 1000, LICENCE_TEXT("\r\n\r\n"));
+        kidutheme_apply_window(hwnd);
         return 1;
       }
       case WM_COMMAND:
@@ -496,6 +512,12 @@ static INT_PTR CALLBACK LicenceProc(HWND hwnd, UINT msg,
       case WM_CLOSE:
         EndDialog(hwnd, 1);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -526,7 +548,7 @@ static INT_PTR CALLBACK AboutProc(HWND hwnd, UINT msg,
         {
             char *buildinfo_text = buildinfo("\r\n");
             char *text = dupprintf(
-                "PuTTYgen\r\n\r\n%s\r\n\r\n%s\r\n\r\n%s",
+                "KiduPuTTYgen\r\n\r\n%s\r\n\r\n%s\r\n\r\n%s",
                 ver, buildinfo_text,
                 "\251 " SHORT_COPYRIGHT_DETAILS ". All rights reserved.");
             sfree(buildinfo_text);
@@ -534,6 +556,7 @@ static INT_PTR CALLBACK AboutProc(HWND hwnd, UINT msg,
             MakeDlgItemBorderless(hwnd, 1000);
             sfree(text);
         }
+        kidutheme_apply_window(hwnd);
         return 1;
       case WM_COMMAND:
         switch (LOWORD(wParam)) {
@@ -558,6 +581,12 @@ static INT_PTR CALLBACK AboutProc(HWND hwnd, UINT msg,
       case WM_CLOSE:
         EndDialog(hwnd, 1);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -751,16 +780,16 @@ static void setupbigedit2(HWND hwnd, ssh2_userkey *key)
  */
 void old_keyfile_warning(void)
 {
-    static const char mbtitle[] = "PuTTY Key File Warning";
+    static const char mbtitle[] = "KiduPuTTY Key File Warning";
     static const char message[] =
         "You are loading an SSH-2 private key which has an\n"
         "old version of the file format. This means your key\n"
         "file is not fully tamperproof. Future versions of\n"
-        "PuTTY may stop supporting this private key format,\n"
+        "KiduPuTTY may stop supporting this private key format,\n"
         "so we recommend you convert your key to the new\n"
         "format.\n"
         "\n"
-        "Once the key is loaded into PuTTYgen, you can perform\n"
+        "Once the key is loaded into KiduPuTTYgen, you can perform\n"
         "this conversion simply by saving it again.";
 
     MessageBox(NULL, message, mbtitle, MB_OK);
@@ -1120,7 +1149,7 @@ void load_key_file(HWND hwnd, struct MainDlgState *state,
         !import_possible(type)) {
         char *msg = dupprintf("Couldn't load private key (%s)",
                               key_type_to_str(type));
-        message_box(hwnd, msg, "PuTTYgen Error", MB_OK | MB_ICONERROR,
+        message_box(hwnd, msg, "KiduPuTTYgen Error", MB_OK | MB_ICONERROR,
                     false, HELPCTXID(errors_cantloadkey));
         sfree(msg);
         return;
@@ -1183,7 +1212,7 @@ void load_key_file(HWND hwnd, struct MainDlgState *state,
         sfree(comment);
     if (ret == 0) {
         char *msg = dupprintf("Couldn't load private key (%s)", errmsg);
-        message_box(hwnd, msg, "PuTTYgen Error", MB_OK | MB_ICONERROR,
+        message_box(hwnd, msg, "KiduPuTTYgen Error", MB_OK | MB_ICONERROR,
                     false, HELPCTXID(errors_cantloadkey));
         sfree(msg);
     } else if (ret == 1) {
@@ -1203,11 +1232,11 @@ void load_key_file(HWND hwnd, struct MainDlgState *state,
             char msg[512];
             sprintf(msg, "Successfully imported foreign key\n"
                     "(%s).\n"
-                    "To use this key with PuTTY, you need to\n"
+                    "To use this key with KiduPuTTY, you need to\n"
                     "use the \"Save private key\" command to\n"
-                    "save it in PuTTY's own format.",
+                    "save it in KiduPuTTY's own format.",
                     key_type_to_str(realtype));
-            MessageBox(NULL, msg, "PuTTYgen Notice",
+            MessageBox(NULL, msg, "KiduPuTTYgen Notice",
                        MB_OK | MB_ICONINFORMATION);
         }
     }
@@ -1222,7 +1251,7 @@ void add_certificate(HWND hwnd, struct MainDlgState *state,
         type != SSH_KEYTYPE_SSH2_PUBLIC_OPENSSH) {
         char *msg = dupprintf("Couldn't load certificate (%s)",
                               key_type_to_str(type));
-        message_box(hwnd, msg, "PuTTYgen Error", MB_OK | MB_ICONERROR,
+        message_box(hwnd, msg, "KiduPuTTYgen Error", MB_OK | MB_ICONERROR,
                     false, HELPCTXID(errors_cantloadkey));
         sfree(msg);
         return;
@@ -1235,7 +1264,7 @@ void add_certificate(HWND hwnd, struct MainDlgState *state,
     if (!ppk_loadpub_f(filename, &algname, BinarySink_UPCAST(pub), &comment,
                        &error)) {
         char *msg = dupprintf("Couldn't load certificate (%s)", error);
-        message_box(hwnd, msg, "PuTTYgen Error", MB_OK | MB_ICONERROR,
+        message_box(hwnd, msg, "KiduPuTTYgen Error", MB_OK | MB_ICONERROR,
                     false, HELPCTXID(errors_cantloadkey));
         sfree(msg);
         strbuf_free(pub);
@@ -1248,7 +1277,7 @@ void add_certificate(HWND hwnd, struct MainDlgState *state,
     if (!alg) {
         char *msg = dupprintf("Couldn't load certificate (unsupported "
                               "algorithm name '%s')", algname);
-        message_box(hwnd, msg, "PuTTYgen Error", MB_OK | MB_ICONERROR,
+        message_box(hwnd, msg, "KiduPuTTYgen Error", MB_OK | MB_ICONERROR,
                     false, HELPCTXID(errors_cantloadkey));
         sfree(msg);
         sfree(algname);
@@ -1276,7 +1305,7 @@ void add_certificate(HWND hwnd, struct MainDlgState *state,
 
     if (!match) {
         char *msg = dupprintf("Certificate is for a different public key");
-        message_box(hwnd, msg, "PuTTYgen Error", MB_OK | MB_ICONERROR,
+        message_box(hwnd, msg, "KiduPuTTYgen Error", MB_OK | MB_ICONERROR,
                     false, HELPCTXID(errors_cantloadkey));
         sfree(msg);
         strbuf_free(pub);
@@ -1292,7 +1321,7 @@ void add_certificate(HWND hwnd, struct MainDlgState *state,
 
     if (!newkey) {
         char *msg = dupprintf("Couldn't combine certificate with key");
-        message_box(hwnd, msg, "PuTTYgen Error", MB_OK | MB_ICONERROR,
+        message_box(hwnd, msg, "KiduPuTTYgen Error", MB_OK | MB_ICONERROR,
                     false, HELPCTXID(errors_cantloadkey));
         sfree(msg);
         return;
@@ -1714,6 +1743,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
          * anything.
          */
         ui_set_state(hwnd, state, 0);
+        kidutheme_apply_window(hwnd);
 
         /*
          * Load a key file if one was provided on the command line.
@@ -1904,10 +1934,10 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
                 if ((state->keytype == RSA || state->keytype == DSA) &&
                     state->key_bits < 256) {
                     char *message = dupprintf(
-                        "PuTTYgen will not generate a key smaller than 256"
+                        "KiduPuTTYgen will not generate a key smaller than 256"
                         " bits.\nKey length reset to default %d. Continue?",
                         DEFAULT_KEY_BITS);
-                    int ret = MessageBox(hwnd, message, "PuTTYgen Warning",
+                    int ret = MessageBox(hwnd, message, "KiduPuTTYgen Warning",
                                          MB_ICONWARNING | MB_OKCANCEL);
                     sfree(message);
                     if (ret != IDOK)
@@ -1919,7 +1949,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
                     char *message = dupprintf(
                         "Keys shorter than %d bits are not recommended. "
                         "Really generate this key?", DEFAULT_KEY_BITS);
-                    int ret = MessageBox(hwnd, message, "PuTTYgen Warning",
+                    int ret = MessageBox(hwnd, message, "KiduPuTTYgen Warning",
                                          MB_ICONWARNING | MB_OKCANCEL);
                     sfree(message);
                     if (ret != IDOK)
@@ -2022,7 +2052,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
                             " format", (state->ssh2 ? 2 : 1),
                             (state->ssh2 ? 1 : 2));
                     MessageBox(hwnd, msg,
-                               "PuTTYgen Error", MB_OK | MB_ICONERROR);
+                               "KiduPuTTYgen Error", MB_OK | MB_ICONERROR);
                     break;
                 }
 
@@ -2031,7 +2061,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
                 if (strcmp(passphrase, passphrase2)) {
                     MessageBox(hwnd,
                                "The two passphrases given do not match.",
-                               "PuTTYgen Error", MB_OK | MB_ICONERROR);
+                               "KiduPuTTYgen Error", MB_OK | MB_ICONERROR);
                     burnstr(passphrase);
                     burnstr(passphrase2);
                     break;
@@ -2042,7 +2072,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
                     ret = MessageBox(hwnd,
                                      "Are you sure you want to save this key\n"
                                      "without a passphrase to protect it?",
-                                     "PuTTYgen Warning",
+                                     "KiduPuTTYgen Warning",
                                      MB_YESNO | MB_ICONWARNING);
                     if (ret != IDYES) {
                         burnstr(passphrase);
@@ -2061,7 +2091,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
                         fclose(fp);
                         buffer = dupprintf("Overwrite existing file\n%s?",
                                            filename_to_str(fn));
-                        ret = MessageBox(hwnd, buffer, "PuTTYgen Warning",
+                        ret = MessageBox(hwnd, buffer, "KiduPuTTYgen Warning",
                                          MB_YESNO | MB_ICONWARNING);
                         sfree(buffer);
                         if (ret != IDYES) {
@@ -2102,7 +2132,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
                     }
                     if (ret <= 0) {
                         MessageBox(hwnd, err ? err : "Unable to save key file",
-                                   "PuTTYgen Error", MB_OK | MB_ICONERROR);
+                                   "KiduPuTTYgen Error", MB_OK | MB_ICONERROR);
                     }
                     sfree(err);
                     filename_free(fn);
@@ -2127,7 +2157,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
                         fclose(fp);
                         buffer = dupprintf("Overwrite existing file\n%s?",
                                            filename_to_str(fn));
-                        ret = MessageBox(hwnd, buffer, "PuTTYgen Warning",
+                        ret = MessageBox(hwnd, buffer, "KiduPuTTYgen Warning",
                                          MB_YESNO | MB_ICONWARNING);
                         sfree(buffer);
                         if (ret != IDYES) {
@@ -2138,7 +2168,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
                     fp = f_open(fn, "w", false);
                     if (!fp) {
                         MessageBox(hwnd, "Unable to open key file",
-                                   "PuTTYgen Error", MB_OK | MB_ICONERROR);
+                                   "KiduPuTTYgen Error", MB_OK | MB_ICONERROR);
                     } else {
                         if (state->ssh2) {
                             strbuf *blob = strbuf_new();
@@ -2153,7 +2183,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
                         }
                         if (fclose(fp) < 0) {
                             MessageBox(hwnd, "Unable to save key file",
-                                       "PuTTYgen Error", MB_OK | MB_ICONERROR);
+                                       "KiduPuTTYgen Error", MB_OK | MB_ICONERROR);
                         }
                     }
                     filename_free(fn);
@@ -2214,7 +2244,7 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
             struct certinfo_dialog_ctx ctx[1];
             ctx->text = ssh_key_cert_info(state->ssh2key.key);
             ShinyDialogBox(hinst, MAKEINTRESOURCE(216),
-                           "PuTTYgenCertInfo", hwnd, CertInfoProc, ctx);
+                           "KiduPuTTYgenCertInfo", hwnd, CertInfoProc, ctx);
             seat_dialog_text_free(ctx->text);
             break;
           }
@@ -2365,6 +2395,12 @@ static INT_PTR CALLBACK MainDlgProc(HWND hwnd, UINT msg,
         quit_help(hwnd);
         EndDialog(hwnd, 1);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -2384,7 +2420,7 @@ static NORETURN void opt_error(const char *fmt, ...)
     char *msg = dupvprintf(fmt, ap);
     va_end(ap);
 
-    MessageBox(NULL, msg, "PuTTYgen command line error", MB_ICONERROR | MB_OK);
+    MessageBox(NULL, msg, "KiduPuTTYgen command line error", MB_ICONERROR | MB_OK);
 
     exit(1);
 }

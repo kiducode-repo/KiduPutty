@@ -2196,11 +2196,11 @@ static void get_dir_list(CmdlineArg **args, size_t nargs)
  */
 static void usage(void)
 {
-    printf("PuTTY Secure Copy client\n");
+    printf("KiduPSCP: KiduPuTTY Secure Copy client\n");
     printf("%s\n", ver);
-    printf("Usage: pscp [options] [user@]host:source target\n");
-    printf("       pscp [options] source [source...] [user@]host:target\n");
-    printf("       pscp [options] -ls [user@]host:filespec\n");
+    printf("Usage: kidupscp [options] [user@]host:source target\n");
+    printf("       kidupscp [options] source [source...] [user@]host:target\n");
+    printf("       kidupscp [options] -ls [user@]host:filespec\n");
     printf("Options:\n");
     printf("  -V        print version information and exit\n");
     printf("  -pgpfp    print PGP key fingerprints and exit\n");
@@ -2218,8 +2218,8 @@ static void usage(void)
     printf("  -4 -6     force use of IPv4 or IPv6\n");
     printf("  -C        enable compression\n");
     printf("  -i key    private key file for user authentication\n");
-    printf("  -noagent  disable use of Pageant\n");
-    printf("  -agent    enable use of Pageant\n");
+    printf("  -noagent  disable use of KiduPageant/Pageant\n");
+    printf("  -agent    enable use of KiduPageant/Pageant\n");
     printf("  -no-trivial-auth\n");
     printf("            disconnect if SSH authentication succeeds trivially\n");
     printf("  -hostkey keyid\n");
@@ -2245,7 +2245,7 @@ static void usage(void)
 void version(void)
 {
     char *buildinfo_text = buildinfo("\n");
-    printf("pscp: %s\n%s\n", ver, buildinfo_text);
+    printf("kidupscp: %s\n%s\n", ver, buildinfo_text);
     sfree(buildinfo_text);
     exit(0);
 }
@@ -2253,11 +2253,11 @@ void version(void)
 void cmdline_error(const char *p, ...)
 {
     va_list ap;
-    fprintf(stderr, "pscp: ");
+    fprintf(stderr, "kidupscp: ");
     va_start(ap, p);
     vfprintf(stderr, p, ap);
     va_end(ap);
-    fprintf(stderr, "\n      try typing \"pscp -h\" for help\n");
+    fprintf(stderr, "\n          try typing \"kidupscp -h\" for help\n");
     exit(1);
 }
 

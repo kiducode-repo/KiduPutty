@@ -612,7 +612,7 @@ void old_keyfile_warning(void)
         "so we recommend you convert your key to the new\n"
         "format.\n"
         "\n"
-        "Once the key is loaded into PuTTYgen, you can perform\n"
+        "Once the key is loaded into KiduPuTTYgen, you can perform\n"
         "this conversion simply by saving it again.\n";
 
     fputs(message, stderr);

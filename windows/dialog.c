@@ -16,6 +16,7 @@
 #include "storage.h"
 #include "dialog.h"
 #include "licence.h"
+#include "utils/kidutheme.h"
 
 #include <commctrl.h>
 #include <commdlg.h>
@@ -306,6 +307,7 @@ static INT_PTR CALLBACK LogProc(HWND hwnd, UINT msg,
         static int tabs[4] = { 78, 108 };
         SendDlgItemMessage(hwnd, IDN_LIST, LB_SETTABSTOPS, 2,
                            (LPARAM) tabs);
+        kidutheme_set_listbox_tabs(GetDlgItem(hwnd, IDN_LIST), 2, tabs);
 
         for (i = 0; i < ninitial; i++)
             SendDlgItemMessage(hwnd, IDN_LIST, LB_ADDSTRING,
@@ -314,6 +316,7 @@ static INT_PTR CALLBACK LogProc(HWND hwnd, UINT msg,
             SendDlgItemMessage(hwnd, IDN_LIST, LB_ADDSTRING,
                                0, (LPARAM) events_circular[(circular_first + i) % LOGEVENT_CIRCULAR_MAX]);
         update_logbox_horizontal_extent(hwnd);
+        kidutheme_apply_window(hwnd);
 
         return 1;
       }
@@ -373,6 +376,12 @@ static INT_PTR CALLBACK LogProc(HWND hwnd, UINT msg,
         SetActiveWindow(GetParent(hwnd));
         DestroyWindow(hwnd);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -386,6 +395,7 @@ static INT_PTR CALLBACK LicenceProc(HWND hwnd, UINT msg,
         SetWindowText(hwnd, str);
         sfree(str);
         SetDlgItemText(hwnd, IDA_TEXT, LICENCE_TEXT("\r\n\r\n"));
+        kidutheme_apply_window(hwnd);
         return 1;
       }
       case WM_COMMAND:
@@ -399,6 +409,12 @@ static INT_PTR CALLBACK LicenceProc(HWND hwnd, UINT msg,
       case WM_CLOSE:
         EndDialog(hwnd, 1);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -422,6 +438,7 @@ static INT_PTR CALLBACK AboutProc(HWND hwnd, UINT msg,
         SetDlgItemText(hwnd, IDA_TEXT, text);
         MakeDlgItemBorderless(hwnd, IDA_TEXT);
         sfree(text);
+        kidutheme_apply_window(hwnd);
         return 1;
       }
       case WM_COMMAND:
@@ -449,6 +466,12 @@ static INT_PTR CALLBACK AboutProc(HWND hwnd, UINT msg,
       case WM_CLOSE:
         EndDialog(hwnd, true);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -710,6 +733,7 @@ static INT_PTR GenericMainDlgProc(HWND hwnd, UINT msg, WPARAM wParam,
                                 100, 3, 13, (char *)item.lParam);
 
             dlg_refresh(NULL, pds->dp);    /* set up control values */
+            kidutheme_apply_children(hwnd);
 
             SendMessage (hwnd, WM_SETREDRAW, true, 0);
             InvalidateRect (hwnd, NULL, true);
@@ -768,7 +792,7 @@ bool do_config(Conf *conf)
 
     pds->dp->shortcuts['g'] = true;          /* the treeview: `Cate&gory' */
 
-    ret = ShinyDialogBox(hinst, MAKEINTRESOURCE(IDD_MAINBOX), "PuTTYConfigBox",
+    ret = ShinyDialogBox(hinst, MAKEINTRESOURCE(IDD_MAINBOX), "KiduPuTTYConfigBox",
                          NULL, GenericMainDlgProc, pds);
 
     pds_free(pds);
@@ -797,7 +821,7 @@ bool do_reconfig(HWND hwnd, Conf *conf, int protcfginfo)
 
     pds->dp->shortcuts['g'] = true;          /* the treeview: `Cate&gory' */
 
-    ret = ShinyDialogBox(hinst, MAKEINTRESOURCE(IDD_MAINBOX), "PuTTYConfigBox",
+    ret = ShinyDialogBox(hinst, MAKEINTRESOURCE(IDD_MAINBOX), "KiduPuTTYConfigBox",
                          NULL, GenericMainDlgProc, pds);
 
     pds_free(pds);
@@ -1136,6 +1160,8 @@ static INT_PTR HostKeyDialogProc(HWND hwnd, UINT msg,
         if (GetWindowLongPtr(control, GWLP_ID) == IDC_HK_TITLE &&
             ctx->has_title) {
             SetBkMode(hdc, TRANSPARENT);
+            SetBkColor(hdc, KIDU_BG_PANEL);
+            SetTextColor(hdc, KIDU_TEXT_PRIMARY);
             HFONT prev_font = (HFONT)SelectObject(
                 hdc, (HFONT)GetStockObject(SYSTEM_FONT));
             LOGFONT lf;
@@ -1146,7 +1172,7 @@ static INT_PTR HostKeyDialogProc(HWND hwnd, UINT msg,
                 if (bold_font)
                     SelectObject(hdc, bold_font);
             }
-            return (INT_PTR)GetSysColorBrush(COLOR_BTNFACE);
+            return (INT_PTR)kidutheme_panel_brush();
         }
         return 0;
       }
@@ -1163,7 +1189,7 @@ static INT_PTR HostKeyDialogProc(HWND hwnd, UINT msg,
           }
           case IDC_HK_MOREINFO: {
             ShinyDialogBox(hinst, MAKEINTRESOURCE(IDD_HK_MOREINFO),
-                           "PuTTYHostKeyMoreInfo", hwnd,
+                           "KiduPuTTYHostKeyMoreInfo", hwnd,
                            HostKeyMoreInfoProc, ctx);
           }
         }
@@ -1200,7 +1226,7 @@ SeatPromptResult win_seat_confirm_ssh_host_key(
     ctx->helpctx = helpctx;
 
     int mbret = ShinyDialogBox(
-        hinst, MAKEINTRESOURCE(IDD_HOSTKEY), "PuTTYHostKeyDialog",
+        hinst, MAKEINTRESOURCE(IDD_HOSTKEY), "KiduPuTTYHostKeyDialog",
         wgs->term_hwnd, HostKeyDialogProc, ctx);
     assert(mbret==IDC_HK_ACCEPT || mbret==IDC_HK_ONCE || mbret==IDCANCEL);
     if (mbret == IDC_HK_ACCEPT) {
@@ -1321,7 +1347,7 @@ void old_keyfile_warning(void)
         "format.\n"
         "\n"
         "You can perform this conversion by loading the key\n"
-        "into PuTTYgen and then saving it again.";
+        "into KiduPuTTYgen and then saving it again.";
 
     char *msg, *title;
     msg = dupprintf(message, appname);
@@ -1367,7 +1393,7 @@ void show_ca_config_box(dlgparam *dp)
 
     setup_ca_config_box(pds->ctrlbox);
 
-    ShinyDialogBox(hinst, MAKEINTRESOURCE(IDD_CA_CONFIG), "PuTTYConfigBox",
+    ShinyDialogBox(hinst, MAKEINTRESOURCE(IDD_CA_CONFIG), "KiduPuTTYConfigBox",
                    dp ? dp->hwnd : NULL, CAConfigProc, pds);
 
     pds_free(pds);

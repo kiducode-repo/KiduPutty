@@ -1,8 +1,8 @@
 #include "rcstuff.h"
 #include "putty-rc.h"
 
-#define APPNAME "PuTTYtel"
-#define APPDESC "Telnet and Rlogin client"
+#define APPNAME "KiduPuTTYtel"
+#define APPDESC "KiduPuTTYtel Telnet and Rlogin client"
 
 IDI_MAINICON ICON "putty.ico"
 IDI_CFGICON ICON "puttycfg.ico"

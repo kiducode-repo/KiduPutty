@@ -18,6 +18,7 @@
 #include "pageant.h"
 #include "licence.h"
 #include "pageant-rc.h"
+#include "utils/kidutheme.h"
 
 #include <shellapi.h>
 
@@ -30,14 +31,14 @@
 #define WM_SYSTRAY   (WM_APP + 6)
 #define WM_SYSTRAY2  (WM_APP + 7)
 
-#define APPNAME "Pageant"
+#define APPNAME "KiduPageant"
 
 /* Titles and class names for invisible windows. IPCWINTITLE and
  * IPCCLASSNAME are critical to backwards compatibility: WM_COPYDATA
  * based Pageant clients will call FindWindow with those parameters
  * and expect to find the Pageant IPC receiver. */
-#define TRAYWINTITLE  "Pageant"
-#define TRAYCLASSNAME "PageantSysTray"
+#define TRAYWINTITLE  "KiduPageant"
+#define TRAYCLASSNAME "KiduPageantSysTray"
 #define IPCWINTITLE   "Pageant"
 #define IPCCLASSNAME  "Pageant"
 
@@ -70,7 +71,7 @@ static filereq_saved_dir *keypath = NULL;
 #define IDM_PUTTY              0x0090
 #define IDM_SESSIONS_BASE      0x1000
 #define IDM_SESSIONS_MAX       0x2000
-#define PUTTY_REGKEY      "Software\\SimonTatham\\PuTTY\\Sessions"
+#define PUTTY_REGKEY      PUTTY_REG_POS "\\Sessions"
 #define PUTTY_DEFAULT     "Default%20Settings"
 static int initial_menuitems_count;
 
@@ -85,7 +86,7 @@ void modalfatalbox(const char *fmt, ...)
     va_start(ap, fmt);
     buf = dupvprintf(fmt, ap);
     va_end(ap);
-    MessageBox(traywindow, buf, "Pageant Fatal Error",
+    MessageBox(traywindow, buf, "KiduPageant Fatal Error",
                MB_SYSTEMMODAL | MB_ICONERROR | MB_OK);
     sfree(buf);
     exit(1);
@@ -108,6 +109,7 @@ static INT_PTR CALLBACK LicenceProc(HWND hwnd, UINT msg,
     switch (msg) {
       case WM_INITDIALOG:
         SetDlgItemText(hwnd, IDC_LICENCE_TEXTBOX, LICENCE_TEXT("\r\n\r\n"));
+        kidutheme_apply_window(hwnd);
         return 1;
       case WM_COMMAND:
         switch (LOWORD(wParam)) {
@@ -120,6 +122,12 @@ static INT_PTR CALLBACK LicenceProc(HWND hwnd, UINT msg,
       case WM_CLOSE:
         EndDialog(hwnd, 1);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -134,13 +142,14 @@ static INT_PTR CALLBACK AboutProc(HWND hwnd, UINT msg,
       case WM_INITDIALOG: {
         char *buildinfo_text = buildinfo("\r\n");
         char *text = dupprintf(
-            "Pageant\r\n\r\n%s\r\n\r\n%s\r\n\r\n%s",
+            "KiduPageant\r\n\r\n%s\r\n\r\n%s\r\n\r\n%s",
             ver, buildinfo_text,
             "\251 " SHORT_COPYRIGHT_DETAILS ". All rights reserved.");
         sfree(buildinfo_text);
         SetDlgItemText(hwnd, IDC_ABOUT_TEXTBOX, text);
         MakeDlgItemBorderless(hwnd, IDC_ABOUT_TEXTBOX);
         sfree(text);
+        kidutheme_apply_window(hwnd);
         return 1;
       }
       case WM_COMMAND:
@@ -168,6 +177,12 @@ static INT_PTR CALLBACK AboutProc(HWND hwnd, UINT msg,
         aboutbox = NULL;
         DestroyWindow(hwnd);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -259,6 +274,7 @@ static INT_PTR CALLBACK PassphraseProc(HWND hwnd, UINT msg,
             if (item)
                 DestroyWindow(item);
         }
+        kidutheme_apply_window(hwnd);
         return 0;
       }
       case WM_COMMAND:
@@ -288,6 +304,12 @@ static INT_PTR CALLBACK PassphraseProc(HWND hwnd, UINT msg,
       case WM_CLOSE:
         end_passphrase_dialog(hwnd, 0);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -297,17 +319,17 @@ static INT_PTR CALLBACK PassphraseProc(HWND hwnd, UINT msg,
  */
 void old_keyfile_warning(void)
 {
-    static const char mbtitle[] = "PuTTY Key File Warning";
+    static const char mbtitle[] = "KiduPuTTY Key File Warning";
     static const char message[] =
         "You are loading an SSH-2 private key which has an\n"
         "old version of the file format. This means your key\n"
         "file is not fully tamperproof. Future versions of\n"
-        "PuTTY may stop supporting this private key format,\n"
+        "KiduPuTTY may stop supporting this private key format,\n"
         "so we recommend you convert your key to the new\n"
         "format.\n"
         "\n"
         "You can perform this conversion by loading the key\n"
-        "into PuTTYgen and then saving it again.";
+        "into KiduPuTTYgen and then saving it again.";
 
     MessageBox(NULL, message, mbtitle, MB_OK);
 }
@@ -614,10 +636,16 @@ static INT_PTR CALLBACK KeyListProc(HWND hwnd, UINT msg,
                            CB_SETCURSEL, 0, selection);
 
         keylist_update();
+        kidutheme_apply_window(hwnd);
         return 0;
       }
       case WM_MEASUREITEM: {
-        assert(wParam == IDC_KEYLIST_LISTBOX);
+        if (wParam != IDC_KEYLIST_LISTBOX) {
+            INT_PTR theme_res = 0;
+            if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+                return theme_res;
+            break;
+        }
 
         MEASUREITEMSTRUCT *mi = (MEASUREITEMSTRUCT *)lParam;
 
@@ -635,22 +663,28 @@ static INT_PTR CALLBACK KeyListProc(HWND hwnd, UINT msg,
         return 0;
       }
       case WM_DRAWITEM: {
-        assert(wParam == IDC_KEYLIST_LISTBOX);
+        if (wParam != IDC_KEYLIST_LISTBOX) {
+            INT_PTR theme_res = 0;
+            if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+                return theme_res;
+            break;
+        }
 
         DRAWITEMSTRUCT *di = (DRAWITEMSTRUCT *)lParam;
 
         if (di->itemAction == ODA_FOCUS) {
-            /* Just toggle the focus rectangle either on or off. This
-             * is an XOR-type function, so it's the same call in
-             * either case. */
-            DrawFocusRect(di->hDC, &di->rcItem);
+            bool selected = (di->itemState & ODS_SELECTED) != 0;
+            COLORREF fcol = (di->itemState & ODS_FOCUS)
+                ? KIDU_ACCENT
+                : (selected ? KIDU_ACCENT_TINT : KIDU_BG_SURFACE);
+            HBRUSH fbr = CreateSolidBrush(fcol);
+            FrameRect(di->hDC, &di->rcItem, fbr);
+            DeleteObject(fbr);
         } else {
             /* Draw the full text. */
             bool selected = (di->itemState & ODS_SELECTED);
-            COLORREF newfg = GetSysColor(
-                selected ? COLOR_HIGHLIGHTTEXT : COLOR_WINDOWTEXT);
-            COLORREF newbg = GetSysColor(
-                selected ? COLOR_HIGHLIGHT : COLOR_WINDOW);
+            COLORREF newfg = selected ? KIDU_ACCENT_SOFT : KIDU_TEXT_SECONDARY;
+            COLORREF newbg = selected ? KIDU_ACCENT_TINT : KIDU_BG_SURFACE;
             COLORREF oldfg = SetTextColor(di->hDC, newfg);
             COLORREF oldbg = SetBkColor(di->hDC, newbg);
 
@@ -701,8 +735,11 @@ static INT_PTR CALLBACK KeyListProc(HWND hwnd, UINT msg,
             SetBkColor(di->hDC, oldbg);
             SelectObject(di->hDC, oldfont);
 
-            if (di->itemState & ODS_FOCUS)
-                DrawFocusRect(di->hDC, &di->rcItem);
+            if (di->itemState & ODS_FOCUS) {
+                HBRUSH fbr = CreateSolidBrush(KIDU_ACCENT);
+                FrameRect(di->hDC, &di->rcItem, fbr);
+                DeleteObject(fbr);
+            }
         }
         return 0;
       }
@@ -836,6 +873,12 @@ static INT_PTR CALLBACK KeyListProc(HWND hwnd, UINT msg,
         keylist = NULL;
         DestroyWindow(hwnd);
         return 0;
+      default: {
+        INT_PTR theme_res = 0;
+        if (kidutheme_handle_msg(hwnd, msg, wParam, lParam, &theme_res))
+            return theme_res;
+        break;
+      }
     }
     return 0;
 }
@@ -858,7 +901,7 @@ static BOOL AddTrayIcon(HWND hwnd)
     tnid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     tnid.uCallbackMessage = WM_SYSTRAY;
     tnid.hIcon = hicon = LoadIcon(hinst, MAKEINTRESOURCE(201));
-    strcpy(tnid.szTip, "Pageant (PuTTY authentication agent)");
+    strcpy(tnid.szTip, "KiduPageant (KiduPuTTY authentication agent)");
 
     res = Shell_NotifyIcon(NIM_ADD, &tnid);
 
@@ -1285,7 +1328,7 @@ static LRESULT CALLBACK TrayWndProc(HWND hwnd, UINT message,
 
             if ((INT_PTR)ShellExecute(hwnd, NULL, putty_path, cmdline,
                                       _T(""), SW_SHOW) <= 32) {
-                MessageBox(NULL, "Unable to execute PuTTY!",
+                MessageBox(NULL, "Unable to execute KiduPuTTY!",
                            "Error", MB_OK | MB_ICONERROR);
             }
             break;
@@ -1360,7 +1403,7 @@ static LRESULT CALLBACK TrayWndProc(HWND hwnd, UINT message,
                 strcat(param, mii.dwTypeData);
                 if ((INT_PTR)ShellExecute(hwnd, NULL, putty_path, param,
                                           _T(""), SW_SHOW) <= 32) {
-                    MessageBox(NULL, "Unable to execute PuTTY!", "Error",
+                    MessageBox(NULL, "Unable to execute KiduPuTTY!", "Error",
                                MB_OK | MB_ICONERROR);
                 }
             }
@@ -1482,7 +1525,7 @@ static NORETURN void opt_error(const char *fmt, ...)
     char *msg = dupvprintf(fmt, ap);
     va_end(ap);
 
-    MessageBox(NULL, msg, "Pageant command line error", MB_ICONERROR | MB_OK);
+    MessageBox(NULL, msg, "KiduPageant command line error", MB_ICONERROR | MB_OK);
 
     exit(1);
 }
@@ -1531,9 +1574,9 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
          */
         if (!got_advapi()) {
             MessageBox(NULL,
-                       "Unable to access security APIs. Pageant will\n"
+                       "Unable to access security APIs. KiduPageant will\n"
                        "not run, in case it causes a security breach.",
-                       "Pageant Fatal Error", MB_ICONERROR | MB_OK);
+                       "KiduPageant Fatal Error", MB_ICONERROR | MB_OK);
             return 1;
         }
     }
@@ -1556,7 +1599,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
         if (p && p >= r) r = p+1;
         q = strrchr(b, ':');
         if (q && q >= r) r = q+1;
-        strcpy(r, "putty.exe");
+        strcpy(r, "kiduputty.exe");
         if ( (fp = fopen(b, "r")) != NULL) {
             putty_path = dupstr(b);
             fclose(fp);
@@ -1642,7 +1685,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
         mutex = lock_interprocess_mutex(mutexname, &err);
         sfree(mutexname);
         if (!mutex) {
-            MessageBox(NULL, err, "Pageant Error", MB_ICONERROR | MB_OK);
+            MessageBox(NULL, err, "KiduPageant Error", MB_ICONERROR | MB_OK);
             return 1;
         }
     }
@@ -1702,7 +1745,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
                 char *err = dupprintf("Unable to open named pipe at %s "
                                       "for SSH agent:\n%s", pipename,
                                       sk_socket_error(sock));
-                MessageBox(NULL, err, "Pageant Error", MB_ICONERROR | MB_OK);
+                MessageBox(NULL, err, "KiduPageant Error", MB_ICONERROR | MB_OK);
                 return 1;
             }
             pageant_listener_got_socket(pl, sock);
@@ -1717,7 +1760,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
                     char *err = dupprintf(
                         "Unable to write OpenSSH config file to %s",
                         filename_to_str(openssh_config_file));
-                    MessageBox(NULL, err, "Pageant Error",
+                    MessageBox(NULL, err, "KiduPageant Error",
                                MB_ICONERROR | MB_OK);
                     return 1;
                 }
@@ -1756,7 +1799,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
                 char *err = dupprintf("Unable to open AF_UNIX socket at %s "
                                       "for SSH agent:\n%s", unixsocket,
                                       sk_socket_error(sock));
-                MessageBox(NULL, err, "Pageant Error", MB_ICONERROR | MB_OK);
+                MessageBox(NULL, err, "KiduPageant Error", MB_ICONERROR | MB_OK);
                 return 1;
             }
             pageant_listener_got_socket(pl, sock);
@@ -1837,7 +1880,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
      */
     if (already_running) {
         if (!command && !nclkeys) {
-            MessageBox(NULL, "Pageant is already running", "Pageant Error",
+            MessageBox(NULL, "KiduPageant is already running", "KiduPageant Error",
                        MB_ICONERROR | MB_OK);
         }
         return 0;

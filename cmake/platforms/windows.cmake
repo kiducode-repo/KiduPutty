@@ -195,6 +195,10 @@ endif()
 # ship.
 file(WRITE ${CMAKE_BINARY_DIR}/shipped.txt "")
 function(installed_program target)
+  get_target_property(_outname ${target} OUTPUT_NAME)
+  if(NOT _outname)
+    set(_outname ${target})
+  endif()
   file(APPEND ${CMAKE_BINARY_DIR}/shipped.txt
-    "${target}${CMAKE_EXECUTABLE_SUFFIX}\n")
+    "${_outname}${CMAKE_EXECUTABLE_SUFFIX}\n")
 endfunction()
