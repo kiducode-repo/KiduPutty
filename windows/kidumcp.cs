@@ -11,6 +11,10 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
+[assembly: AssemblyTitle("KiduPuTTY MCP")]
+[assembly: AssemblyProduct("KiduPuTTY suite")]
+[assembly: AssemblyVersion("1.0.0.0")]
+
 internal static class KiduMcp
 {
     const string Root = @"Software\KiduPuTTY\KiduPuTTY";
@@ -265,7 +269,8 @@ internal static class KiduMcp
             if (version != "2024-11-05" && version != "2025-03-26" && version != "2025-06-18")
                 version = "2025-11-25";
             result = new { protocolVersion = version, capabilities = new { tools = new Dictionary<string,object>() },
-                           serverInfo = new { name = "kiduputty", version = "1.0" } };
+                           serverInfo = new { name = "kiduputty",
+                               version = typeof(KiduMcp).Assembly.GetName().Version.ToString(3) } };
             break;
           case "ping": result = new Dictionary<string,object>(); break;
           case "tools/list":

@@ -647,16 +647,22 @@ static void test_selection(Mock *mk)
         int clipboards[1] = { CLIP_TEST };
         term_copyall(mk->term, clipboards, 1);
     }
-    /* Check the output paste data. This time, we expect \n, not \r,
-     * because the paste data is in the form of a text file rather
-     * than terminal input, so the translation back to \r hasn't been
-     * done. */
-    IEQUAL(mk->paste_len, 5);
+    /* The clipboard receives the platform's native newline and optional
+     * terminator before any conversion back to terminal input. */
+    static const wchar_t newline[] = SEL_NL;
+    const size_t expected_len = 4 + lenof(newline) + SELECTION_NUL_TERMINATED;
+    IEQUAL(mk->paste_len, expected_len);
+    if (mk->paste_len != expected_len)
+        return;
     IEQUAL(mk->paste_data[0], 0x0061);
     IEQUAL(mk->paste_data[1], 0x034A);
     IEQUAL(mk->paste_data[2], 0x0062);
     IEQUAL(mk->paste_data[3], 0x0353);
-    IEQUAL(mk->paste_data[4], 0x000A);
+    for (size_t i = 0; i < lenof(newline); i++)
+        IEQUAL(mk->paste_data[4 + i], newline[i]);
+#if SELECTION_NUL_TERMINATED
+    IEQUAL(mk->paste_data[4 + lenof(newline)], 0);
+#endif
     /* Check the attributes. Each combining character should share the
      * attributes of its principal. */
     IEQUAL(mk->paste_attr[0],
@@ -671,7 +677,6 @@ static void test_selection(Mock *mk)
     IEQUAL(mk->paste_attr[3],
            (OSC4_COLOUR_fg << ATTR_FGSHIFT) |
            (OSC4_COLOUR_bg << ATTR_BGSHIFT));
-    IEQUAL(mk->paste_attr[4], 0);      /* no attributes on the \n */
     /* Similarly, check the truecolour data. */
     IEQUAL(mk->paste_tc[0].fg.enabled, false);
     IEQUAL(mk->paste_tc[0].bg.enabled, false);
@@ -687,8 +692,12 @@ static void test_selection(Mock *mk)
     IEQUAL(mk->paste_tc[3].fg.g, 22);
     IEQUAL(mk->paste_tc[3].fg.b, 33);
     IEQUAL(mk->paste_tc[3].bg.enabled, false);
-    IEQUAL(mk->paste_tc[4].fg.enabled, false);
-    IEQUAL(mk->paste_tc[4].bg.enabled, false);
+    /* The newline and any terminator have no attributes or colours. */
+    for (size_t i = 4; i < expected_len; i++) {
+        IEQUAL(mk->paste_attr[i], 0);
+        IEQUAL(mk->paste_tc[i].fg.enabled, false);
+        IEQUAL(mk->paste_tc[i].bg.enabled, false);
+    }
 }
 
 int main(void)

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- WiX source code for the PuTTY installer. -->
+<!-- WiX source code for the KiduPuTTY installer. -->
 
 <?if $(var.RealPlatform) = x64 ?>
   <?define Bitness = " (64-bit)" ?>
-  <?define RegKeyPathLocation = "Software\SimonTatham\PuTTY64" ?>
+  <?define RegKeyPathLocation = "Software\KiduPuTTY\KiduPuTTY64" ?>
 <?else ?>
   <?define Bitness = "" ?>
-  <?define RegKeyPathLocation = "Software\SimonTatham\PuTTY" ?>
+  <?define RegKeyPathLocation = "Software\KiduPuTTY\KiduPuTTY" ?>
 <?endif ?>
 
 <?if $(var.RealPlatform) = x86 ?>
@@ -23,162 +23,98 @@
 
 <?if $(var.RealPlatform) = x64 ?>
   <?define ProductNameSuffix = " (64-bit)" ?>
-  <?define UpgradeCode_GUID = "C9EAA861-2B72-4FAF-9FEE-EEB1AD5FD15E" ?>
-  <?define PuTTY_Component_GUID = "C673C970-25AE-4659-9621-A1FE0598E9DC" ?>
-  <?define Pageant_Component_GUID = "BA37328A-9A9C-4912-B84D-9C4A21B4E79A" ?>
-  <?define PSFTP_Component_GUID = "8BC2740F-CD4A-4076-8C33-2847ECA17B4E" ?>
-  <?define PuTTYgen_Component_GUID = "4E3F554E-C9C9-419B-9816-94135D1F6EFF" ?>
-  <?define Plink_Component_GUID = "72C38830-1C06-40D5-B2C5-BE21F4C9D529" ?>
-  <?define PSCP_Component_GUID = "58FCAA52-CEF9-4665-B95E-7695FCF8F0A9" ?>
-  <?define HelpFile_Component_GUID = "B880CECB-2CDA-4DB1-8EB3-1627D29394FB" ?>
-  <?define Website_Component_GUID = "08A334E8-D376-438A-98C7-4E65BE09A335" ?>
-  <?define LICENCE_Component_GUID = "D15E5FA9-C912-4F7A-A663-9FE3CFD5FB01" ?>
-  <?define README_Component_GUID = "B8F2F9DE-0311-436E-86A4-BEFED84968C0" ?>
-  <?define PPK_Assoc_Component_GUID = "70B4360C-7A2E-4C9E-9135-289C5467CB04" ?>
-  <?define Path_Component_GUID = "A0CFC986-489D-452B-8A8F-F9DBEF6916F4" ?>
-  <?define ProgramMenuDir_GUID = "3B2B7A2B-25F1-4EC4-987F-75BFD038632E" ?>
-  <?define Desktop_Shortcut_Component_GUID = "0A715416-EA6E-4A1C-8670-838307083EE5" ?>
+  <?define UpgradeCode_GUID = "C02CC3D0-D557-420D-953C-37C35F69F9DB" ?>
+  <?define PuTTY_Component_GUID = "B6340BB3-0FF5-4B9C-8FB4-7332EC863522" ?>
+  <?define Pageant_Component_GUID = "03036F50-3A3E-4805-BB5B-0684770ED1AC" ?>
+  <?define PSFTP_Component_GUID = "82032195-DD29-4352-A4B6-CBB99AD0A635" ?>
+  <?define PuTTYgen_Component_GUID = "AB110AC7-2C3D-4103-B6A0-399F2C41A2F0" ?>
+  <?define Plink_Component_GUID = "B5B0B537-A3B6-4689-BD99-F37A61BB6ED6" ?>
+  <?define PSCP_Component_GUID = "788F8685-AF4F-43C3-B266-254A6C9E3A0D" ?>
+  <?define HelpFile_Component_GUID = "89D18463-930C-4CCD-B489-2CFF720E9F40" ?>
+  <?define LICENCE_Component_GUID = "C25E3ABE-416D-429B-BC89-BB280377011B" ?>
+  <?define README_Component_GUID = "E031B1D3-48A7-4A79-881E-C633DB892ACC" ?>
+  <?define PPK_Assoc_Component_GUID = "397F46A2-A3B5-4F38-AC68-1B9F41D58CF0" ?>
+  <?define Path_Component_GUID = "79C79AAE-D4B6-4D26-8BEA-F345A04E8BAC" ?>
+  <?define ProgramMenuDir_GUID = "84428EF1-0CE0-4FCB-BB50-303CC055252B" ?>
+  <?define Desktop_Shortcut_Component_GUID = "149F6F3B-E198-496C-87FA-8408858197B1" ?>
 <?elseif $(var.RealPlatform) = x86 ?>
   <?define ProductNameSuffix = "" ?>
-  <?define UpgradeCode_GUID = "DCE70C63-8808-4646-B16B-A677BD298385" ?>
-  <?define PuTTY_Component_GUID = "07ACF511-6DF6-4883-AABA-33BC14901324" ?>
-  <?define Pageant_Component_GUID = "649F963E-21C4-4755-8CE4-D80598DCEE6D" ?>
-  <?define PSFTP_Component_GUID = "3D7B9536-EC0E-4A6A-A3DF-8D285474391A" ?>
-  <?define PuTTYgen_Component_GUID = "4774F6B3-8A07-42A5-9F4D-E7FE6AA78B84" ?>
-  <?define Plink_Component_GUID = "7D96F9BB-4154-49D6-86AE-0D8F1379ACBC" ?>
-  <?define PSCP_Component_GUID = "71519D4A-3ED5-4A46-A7E4-B6E4600A8684" ?>
-  <?define HelpFile_Component_GUID = "72806A73-9D4D-49BF-8CAA-E90B0D83AEED" ?>
-  <?define Website_Component_GUID = "7DAD6536-C1A7-430C-BC8A-90176CCB78D0" ?>
-  <?define LICENCE_Component_GUID = "6AB710C0-F7A1-4B7A-AC2E-6993D6E98332" ?>
-  <?define README_Component_GUID = "0AB63F2A-0FD9-4961-B8F7-AB85C22D9986" ?>
-  <?define PPK_Assoc_Component_GUID = "13BBF036-F4C0-4F5B-9167-7BA35C673AAB" ?>
-  <?define Path_Component_GUID = "D1F68AAA-D20D-4047-828F-D0AC443FAF64" ?>
-  <?define ProgramMenuDir_GUID = "C12C3BB3-EC24-4883-8349-4AC8017C9E6A" ?>
-  <?define Desktop_Shortcut_Component_GUID = "D039E3D1-CE42-488D-96CC-90E1DE3796F8" ?>
+  <?define UpgradeCode_GUID = "E790A543-A9EF-45FA-A5FE-0BECC44D9596" ?>
+  <?define PuTTY_Component_GUID = "B3730378-A80E-478A-8F52-600785A9E1DA" ?>
+  <?define Pageant_Component_GUID = "39936BAF-31C6-4426-86D7-A529F9F9F025" ?>
+  <?define PSFTP_Component_GUID = "EF69DC8B-D046-4F59-B4FE-BDE13361740B" ?>
+  <?define PuTTYgen_Component_GUID = "28450504-6F2B-4C2B-9056-06391CA54734" ?>
+  <?define Plink_Component_GUID = "9F55B82F-7D3B-4709-8444-266E8FA13BF8" ?>
+  <?define PSCP_Component_GUID = "C2BF6861-3062-49BA-982D-8E335FBDC825" ?>
+  <?define HelpFile_Component_GUID = "947F08AB-9F36-4C92-9313-5FCAB7EA38DC" ?>
+  <?define LICENCE_Component_GUID = "AE570086-FA5B-42E8-8278-27BA695AFED2" ?>
+  <?define README_Component_GUID = "4EF3341F-CB43-4764-B61E-8EEAA6E2A69B" ?>
+  <?define PPK_Assoc_Component_GUID = "A531003C-C2B6-45EE-9CBF-2EAAEAB91CEA" ?>
+  <?define Path_Component_GUID = "989E1098-A37B-463D-BAA9-EAA22836EFBE" ?>
+  <?define ProgramMenuDir_GUID = "A5D794F5-D8DB-4060-A9E9-9D798C25D778" ?>
+  <?define Desktop_Shortcut_Component_GUID = "9AF3A476-60AA-4074-BC9E-AC2B4D84EBE2" ?>
 <?elseif $(var.RealPlatform) = Arm ?>
   <?define ProductNameSuffix = " (32-bit Arm)" ?>
-  <?define UpgradeCode_GUID = "B8E49D4D-7C56-400D-85B4-DF953C227207" ?>
-  <?define PuTTY_Component_GUID = "207B46FA-0554-4DB4-AA87-F85464FA065E" ?>
-  <?define Pageant_Component_GUID = "F20A76A8-C4D5-4447-A345-C52F437BDEDC" ?>
-  <?define PSFTP_Component_GUID = "F868395D-2135-419B-AB97-B782D7FBA468" ?>
-  <?define PuTTYgen_Component_GUID = "FC558E64-D17D-4297-8694-92F5284965FF" ?>
-  <?define Plink_Component_GUID = "E2ECE65F-4D41-4B17-AF24-A90B6649E732" ?>
-  <?define PSCP_Component_GUID = "5C6A332C-9D9C-4097-94DB-995994B29B51" ?>
-  <?define HelpFile_Component_GUID = "9C666B10-5F6F-41D3-AFF3-F746DB785CF5" ?>
-  <?define Website_Component_GUID = "C520868B-9EC8-4CEC-B740-40D947F23928" ?>
-  <?define LICENCE_Component_GUID = "14A5A99F-C347-4D6B-8E3F-2B7297D94C64" ?>
-  <?define README_Component_GUID = "E1C9357C-7524-4B8B-A2AE-6FB9A1B4AE0B" ?>
-  <?define PPK_Assoc_Component_GUID = "8A1E556E-8E39-465E-BAE5-9E112F7DCBFD" ?>
-  <?define Path_Component_GUID = "425860FA-B31E-440E-99AD-C2CCFC195092" ?>
-  <?define ProgramMenuDir_GUID = "0F2F67F1-FB69-4D0F-8A7F-A6BA2CD79F00" ?>
-  <?define Desktop_Shortcut_Component_GUID = "63CA2A72-4B56-4207-9E2B-1FC4E3C883AE" ?>
+  <?define UpgradeCode_GUID = "70F6EB5A-6631-4122-9337-A46BC66D2433" ?>
+  <?define PuTTY_Component_GUID = "41AC5FA8-1B70-44E8-A607-E313FB2D6488" ?>
+  <?define Pageant_Component_GUID = "6232930C-4D39-40AE-9278-3E5F40DA214A" ?>
+  <?define PSFTP_Component_GUID = "9218A67B-D8D6-4518-BB34-93AA6B6378A2" ?>
+  <?define PuTTYgen_Component_GUID = "3A947572-23D1-4954-A2F3-F106E7896599" ?>
+  <?define Plink_Component_GUID = "FDF60014-A669-461F-A7F8-73DD4F77D160" ?>
+  <?define PSCP_Component_GUID = "6F557675-B521-4727-8013-517846EC26B3" ?>
+  <?define HelpFile_Component_GUID = "38467B90-9C88-40D5-9B25-3F306E617EFC" ?>
+  <?define LICENCE_Component_GUID = "71819DB8-CA4B-48A6-BB67-5680AEDF1DF1" ?>
+  <?define README_Component_GUID = "D29CC8DC-AD7F-421B-946C-EEE107D5C977" ?>
+  <?define PPK_Assoc_Component_GUID = "E7F1292B-C09D-4BE8-ADB7-5B3D38736A74" ?>
+  <?define Path_Component_GUID = "D26E91F8-22CB-48E6-B155-E94B544FFFF4" ?>
+  <?define ProgramMenuDir_GUID = "F8C5E901-78C6-4D97-B257-600D1A52C02B" ?>
+  <?define Desktop_Shortcut_Component_GUID = "3606A3D4-A9F3-469A-A225-73BDA103A37D" ?>
 <?elseif $(var.RealPlatform) = Arm64 ?>
   <?define ProductNameSuffix = " (64-bit Arm)" ?>
-  <?define UpgradeCode_GUID = "2125AD39-A960-4377-AD41-99E50D842AE5" ?>
-  <?define PuTTY_Component_GUID = "43A61725-EC31-4F8C-8BF3-3C988E53185B" ?>
-  <?define Pageant_Component_GUID = "8D36F326-F1BC-42E4-AC42-925449782B5A" ?>
-  <?define PSFTP_Component_GUID = "E3C7B364-35F9-4B25-A0FB-B86B4E4949EE" ?>
-  <?define PuTTYgen_Component_GUID = "BE5F4873-152E-477B-B8F8-2F7FDD6186BC" ?>
-  <?define Plink_Component_GUID = "46382105-49C3-4B59-B250-C889F03BD73E" ?>
-  <?define PSCP_Component_GUID = "CB738CC0-7F19-457B-9B32-A3665E0E46CB" ?>
-  <?define HelpFile_Component_GUID = "F5170725-418F-448B-A9F2-C484E43E1C56" ?>
-  <?define Website_Component_GUID = "87D4BA0A-0DDC-4D82-A58A-F32B4E9B898F" ?>
-  <?define LICENCE_Component_GUID = "AAD0A8B0-FAB0-4712-87F9-336FEF2629BF" ?>
-  <?define README_Component_GUID = "9D20B714-5E8A-40A3-AE65-DFE21C2270C9" ?>
-  <?define PPK_Assoc_Component_GUID = "B967F31F-25C6-4586-B042-DA7E448BA773" ?>
-  <?define Path_Component_GUID = "12E0B4AA-C8AF-4917-AFB5-DD8143A1A784" ?>
-  <?define ProgramMenuDir_GUID = "A9C3DFD6-682F-4B9F-B6AE-B2FFA8050CB5" ?>
-  <?define Desktop_Shortcut_Component_GUID = "8999BBE1-F99E-4301-B7A6-480C19DE13B9" ?>
+  <?define UpgradeCode_GUID = "3B70E1A5-FCEF-479D-901E-3E19C1049559" ?>
+  <?define PuTTY_Component_GUID = "9F16C176-DCA9-4CB2-82A6-79576BA07501" ?>
+  <?define Pageant_Component_GUID = "DBDCAF64-248D-4763-81CD-3C29277D5B8E" ?>
+  <?define PSFTP_Component_GUID = "C4DD3241-6B4D-46CC-A89B-04DC65177960" ?>
+  <?define PuTTYgen_Component_GUID = "4A1A874D-5F58-4834-A674-90D5069CBA37" ?>
+  <?define Plink_Component_GUID = "47688136-3604-42EF-ADBE-C52AF2EB224A" ?>
+  <?define PSCP_Component_GUID = "90BD7E0E-F128-43FE-AC2E-CE760BF8FDA3" ?>
+  <?define HelpFile_Component_GUID = "2DA758F8-97BC-4211-8383-505DB0A90E0F" ?>
+  <?define LICENCE_Component_GUID = "FBCC5A95-7B6C-40E6-857D-357AB480BD7F" ?>
+  <?define README_Component_GUID = "BFE6254C-E848-46EA-8877-D3D28A2E7B08" ?>
+  <?define PPK_Assoc_Component_GUID = "50399396-BD7E-4AFD-8A94-77DFEBD8B7A2" ?>
+  <?define Path_Component_GUID = "4669047E-F1F2-40F6-8A0D-765F9E97627C" ?>
+  <?define ProgramMenuDir_GUID = "A6D9DDD0-CDCC-4ABC-B5ED-AC718FC01FD5" ?>
+  <?define Desktop_Shortcut_Component_GUID = "7CDD7648-20AD-4646-BABE-DE5AD65BB65E" ?>
 <?endif ?>
 
-<?ifndef HelpFilePath ?>
-  <?define HelpFilePath = "../doc/putty.chm" ?>
-<?endif ?>
-
-<?define ProgramName = "PuTTY$(var.Bitness)" ?>
+<?define ProgramName = "KiduPuTTY$(var.Bitness)" ?>
 
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
 
-  <!--
-      Product tag. The Id component is set to "*", which causes WiX to
-      make up a new GUID every time it's run, whereas UpgradeCode is
-      set to a fixed GUID. This combination allows Windows to
-      recognise each new PuTTY installer as different (because of Id)
-      versions of the same underlying thing (because of the common
-      UpgradeCode).
-
-      $(var.Winver) is define on candle.exe's command line by the
-      build script, and is expected to be a dotted tuple of four
-      16-bit decimal integers (similar to a Windows VERSIONINFO
-      resource). For PuTTY's particular conventions, see comment in
-      Buildscr.
-  -->
+  <!-- KiduPuTTY has its own upgrade and component IDs for each platform. -->
   <Product
-      Name="$(var.Puttytextver)$(var.ProductNameSuffix)"
-      Manufacturer="Simon Tatham"
+      Name="KiduPuTTY $(var.Winver)$(var.ProductNameSuffix)"
+      Manufacturer="KiduCode"
       Id="*"
       UpgradeCode="$(var.UpgradeCode_GUID)"
       Language="1033" Codepage="1252" Version="$(var.Winver)">
 
-    <!--
-        We force the install scope to perMachine, largely because I
-        don't really understand how to make it usefully switchable
-        between the two. If anyone is a WiX expert and does want to
-        install PuTTY locally in a user account, I hope they'll send a
-        well explained patch!
-
-        (Leaving InstallScope unset produces an installer that
-        superficially appears to work in some cases, but often fails
-        to do some of its work.)
-
-        $(var.Puttytextver) is again defined on the candle command
-        line, and describes the version of PuTTY in human-readable
-        form, e.g. "PuTTY 0.67" or "PuTTY development snapshot [foo]".
-    -->
     <Package Id="*" Keywords="Installer"
-             Description="$(var.Puttytextver) installer"
-             Manufacturer="Simon Tatham"
+             Description="KiduPuTTY $(var.Winver) installer"
+             Manufacturer="KiduCode"
              InstallerVersion="$(var.InstallerVersion)" Languages="1033"
              Compressed="yes" SummaryCodepage="1252"
              InstallScope="perMachine" />
 
-    <!--
-        Permit installing an arbitrary one of these PuTTY installers
-        over the top of an existing one, whether it's an upgrade or a
-        downgrade. In particular, this makes it easy to switch between
-        trunk development snapshots and a release or prerelease, in
-        cases where you change your mind about whether you want the
-        features or the stability.
-
-        Setting the REINSTALLMODE property to "amus" (from its default
-        of "omus") forces every component replaced by a different
-        version of the installer to be _actually_ reinstalled; the 'o'
-        flag in the default setting breaks the downgrade case by
-        causing Windows to disallow installation of an older version
-        over the top of a newer one - and to do so _silently_, so the
-        installer claims to have worked fine but putty.exe isn't
-        there.
-    -->
-    <MajorUpgrade AllowDowngrades="yes" MigrateFeatures="yes" />
-    <Property Id="REINSTALLMODE" Value="amus"/>
+    <MajorUpgrade
+                  DowngradeErrorMessage="A newer version of KiduPuTTY is already installed." />
 
     <!-- Boilerplate -->
     <Media Id="1" Cabinet="putty.cab" EmbedCab="yes" />
 
-    <!--
-        The actual directory structure and list of 'components'
-        (individual files or shortcuts or additions to PATH) that are
-        installed.
-
-        We install directly under "Program Files\PuTTY" rather than
-        the recommended three-level pathname including a manufacturer.
-        It's bad enough that I put my name irrevocably in everyone's
-        Registry without putting it in all of their filesystems as
-        well...
-    -->
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="$(var.PlatformProgramFilesFolder)" Name="PFiles">
-        <Directory Id="INSTALLDIR" Name="PuTTY">
+        <Directory Id="INSTALLDIR" Name="KiduPuTTY">
 
           <!--
               The following components all install things in the main
@@ -199,14 +135,14 @@
                   Source="$(var.Builddir)kiduputty.exe" KeyPath="yes">
               <Shortcut Id="startmenuPuTTY" Directory="ProgramMenuDir"
                         WorkingDirectory="INSTALLDIR"
-                        Name="PuTTY" Advertise="no">
+                        Name="KiduPuTTY" Icon="installericon.exe" Advertise="yes">
                 <!-- Set AppUserModelId to match what PuTTY sets at runtime.
                      Source for the GUID key:
 https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
                      via http://stackoverflow.com/questions/2820983/ -->
                 <ShortcutProperty
                     Key="{9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3}, 5"
-                    Value="SimonTatham.PuTTY" />
+                    Value="KiduPuTTY.KiduPuTTY" />
               </Shortcut>
             </File>
           </Component>
@@ -216,7 +152,7 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
                   Source="$(var.Builddir)kidupageant.exe" KeyPath="yes">
               <Shortcut Id="startmenuPageant" Directory="ProgramMenuDir"
                         WorkingDirectory="INSTALLDIR"
-                        Name="Pageant" Advertise="no" />
+                        Name="KiduPageant" Icon="pageanticon.exe" Advertise="yes" />
             </File>
           </Component>
           <Component Id="PSFTP_Component"
@@ -225,7 +161,7 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
                   Source="$(var.Builddir)kidupsftp.exe" KeyPath="yes">
               <Shortcut Id="startmenuPSFTP" Directory="ProgramMenuDir"
                         WorkingDirectory="INSTALLDIR"
-                        Name="PSFTP" Advertise="no" />
+                        Name="KiduPSFTP" Icon="sftpicon.exe" Advertise="yes" />
             </File>
           </Component>
           <Component Id="PuTTYgen_Component"
@@ -234,7 +170,7 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
                   Source="$(var.Builddir)kiduputtygen.exe" KeyPath="yes">
               <Shortcut Id="startmenuPuTTYgen" Directory="ProgramMenuDir"
                         WorkingDirectory="INSTALLDIR"
-                        Name="PuTTYgen" Advertise="no" />
+                        Name="KiduPuTTYgen" Icon="keygenicon.exe" Advertise="yes" />
             </File>
           </Component>
           <Component Id="Plink_Component"
@@ -248,28 +184,24 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
                   Source="$(var.Builddir)kidupscp.exe" KeyPath="yes" />
           </Component>
 
+          <Component Id="KiduPuTTYtel_Component" Guid="*">
+            <File Id="KiduPuTTYtel_File" Source="$(var.Builddir)kiduputtytel.exe" KeyPath="yes" />
+          </Component>
+          <?ifdef HelpFilePath ?>
           <Component Id="HelpFile_Component"
                      Guid="$(var.HelpFile_Component_GUID)">
             <File Id="HelpFile_File"
                   Source="$(var.HelpFilePath)" KeyPath="yes">
               <Shortcut Id="startmenuManual" Directory="ProgramMenuDir"
-                        Name="PuTTY Manual"
-                        Advertise="no" />
+                        Name="PuTTY Manual (upstream)"
+                        Advertise="yes" />
             </File>
             <RegistryValue Root="HKLM"
                            Key="$(var.RegKeyPathLocation)\CHMPath"
                            Type="string" Value="[#HelpFile_File]"/>
           </Component>
 
-          <Component Id="Website_Component"
-                     Guid="$(var.Website_Component_GUID)">
-            <File Id="Website_File"
-                  Source="website.url" KeyPath="yes">
-              <Shortcut Id="startmenuWebsite" Directory="ProgramMenuDir"
-                        Name="PuTTY Web Site"
-                        Advertise="no" />
-            </File>
-          </Component>
+          <?endif?>
           <Component Id="LICENCE_Component"
                      Guid="$(var.LICENCE_Component_GUID)">
             <File Id="LICENCE_File"
@@ -281,36 +213,17 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
                   Source="README-msi.txt" Name="README.txt" KeyPath="yes" />
           </Component>
 
-          <!--
-              This component sets up the file associations for the
-              .ppk private key file extension: right-clicking should
-              give options to launch both Pageant and PuTTYgen with a
-              given key.
-
-              Unlike all the above components, this one also puts a
-              registry entry in HKEY_LOCAL_MACHINE, which is the 'key
-              path' for the component, i.e. the thing Windows checks
-              to know whether this component is installed. Those have
-              to be either files or registry entries; so for all the
-              above things the key paths are the actual files we
-              wanted to install, whereas for this one we have to
-              invent a spurious extra thing to be the key path.
-          -->
+          <!-- Add independent verbs so an existing .ppk default stays intact. -->
           <Component Id="PPK_Assoc_Component"
                      Guid="$(var.PPK_Assoc_Component_GUID)">
-            <ProgId Id="PPK_Assoc_ProgId"
-                    Description="PuTTY Private Key File">
-              <Extension Id="ppk"
-                         ContentType="application/x-putty-private-key">
-                <Verb Id="open" Command="Load into Pageant"
-                      TargetFile="Pageant_File" Argument='"%1"'/>
-                <Verb Id="edit" Command="Edit with PuTTYgen"
-                      TargetFile="PuTTYgen_File" Argument='"%1"' />
-              </Extension>
-            </ProgId>
-            <RegistryValue Root="HKLM"
-                           Key="$(var.RegKeyPathLocation)\PPKAssociation"
-                           Type="string" Value="" KeyPath="yes" />
+            <RegistryKey Root="HKLM" Key="Software\Classes\SystemFileAssociations\.ppk\shell">
+              <RegistryValue Key="KiduPageant" Type="string" Value="Load into KiduPageant" />
+              <RegistryValue Key="KiduPageant\command" Type="string" KeyPath="yes"
+                             Value='"[INSTALLDIR]kidupageant.exe" "%1"' />
+              <RegistryValue Key="KiduPuTTYgen" Type="string" Value="Edit with KiduPuTTYgen" />
+              <RegistryValue Key="KiduPuTTYgen\command" Type="string"
+                             Value='"[INSTALLDIR]kiduputtygen.exe" "%1"' />
+            </RegistryKey>
           </Component>
 
           <!--
@@ -348,8 +261,8 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
           <Component Id="ProgramMenuDir"
                      Guid="$(var.ProgramMenuDir_GUID)">
             <RemoveFolder Id="ProgramMenuDir" On="uninstall" />
-            <RegistryValue Root="HKLM"
-                           Key="$(var.RegKeyPathLocation)\StartMenu"
+            <RegistryValue Root="HKCU"
+                           Key="$(var.RegKeyPathLocation)\Installer\StartMenu"
                            Type="string" Value="" KeyPath="yes" />
           </Component>
         </Directory>
@@ -373,73 +286,18 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
                  copying shortcuts around. -->
             <ShortcutProperty
                 Key="{9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3}, 5"
-                Value="SimonTatham.PuTTY" />
+                Value="KiduPuTTY.KiduPuTTY" />
           </Shortcut>
-          <RegistryValue Root="HKLM"
-                         Key="$(var.RegKeyPathLocation)\DesktopEntry"
+          <RegistryValue Root="HKCU"
+                         Key="$(var.RegKeyPathLocation)\Installer\DesktopEntry"
                          Type="string" Value="" KeyPath="yes" />
         </Component>
       </Directory>
     </Directory>
 
-    <!--
-        Detect an installation of PuTTY made by the old Inno Setup
-        installer, and refuse to run if we find one. I don't know what
-        would happen if you tried anyway, but since they install files
-        at the same pathnames, it surely wouldn't end well.
-
-        It could be argued that a better approach would be to actually
-        _launch_ the Inno Setup uninstaller automatically at this
-        point (prompting the user first, of course), but I'm not
-        nearly skilled enough with WiX to know how, or even if it's
-        feasible.
-    -->
-    <Property Id="LEGACYINNOSETUPINSTALLERNATIVE32PROPERTY">
-      <RegistrySearch
-          Id="LegacyInnoSetupInstallerNative32RegSearch"
-          Root="HKLM"
-          Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PuTTY_is1"
-          Name="QuietUninstallString" Type="raw" />
-    </Property>
-    <Property Id="LEGACYINNOSETUPINSTALLER32ON64PROPERTY">
-      <RegistrySearch
-          Id="LegacyInnoSetupInstaller32On64RegSearch"
-          Root="HKLM"
-          Key="SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\PuTTY_is1"
-          Name="QuietUninstallString" Type="raw" />
-    </Property>
-    <Condition Message="A version of PuTTY is already installed on this system using the old Inno Setup installer. Please uninstall that before running the new installer.">
-      <![CDATA[Installed OR
-               (LEGACYINNOSETUPINSTALLERNATIVE32PROPERTY = "" AND
-                LEGACYINNOSETUPINSTALLER32ON64PROPERTY = "")]]>
-    </Condition>
-
-    <!--
-        Separate the installation into 'features', which are parts of
-        the install that can be chosen separately.
-
-        Since PuTTY is tiny, I haven't bothered to separate the actual
-        _files_ into features; I've just put them all in a single
-        feature that's always installed. The only features that are
-        separately disableable are the auxiliary ones for desktop
-        shortcuts, .PPK file extension and modifying PATH.
-
-        DesktopFeature (the desktop icon) is disabled by default, on
-        the basis of not cluttering up desktops too much unless
-        someone actually wants it. The .PPK association and PATH are
-        behind-the-scenes sorts of thing, so they're on by default.
-
-        (The old Inno Setup installer also made it optional whether
-        PuTTY got a Start Menu subfolder. That seems to be harder in
-        WiX, because the Start Menu shortcuts are tied in to the
-        installation of the files themselves, so the Start Menu
-        subfolder is mandatory if you're using this installer at all.
-        That doesn't seem unreasonable to me - if you don't want
-        _that_, you might as well just unpack the zip file and not
-        bother with an installer at all.)
-    -->
+    <!-- Desktop, PATH and .ppk associations are opt-in. -->
     <Feature Id="FilesFeature" Level="1" Absent="disallow" AllowAdvertise="no"
-             Title="Install PuTTY files">
+             Title="Install KiduPuTTY files">
       <?ifndef KiduNoMCP ?>
       <ComponentRef Id="KiduMcp_Component" />
       <?endif?>
@@ -449,22 +307,24 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
       <ComponentRef Id="PuTTYgen_Component" />
       <ComponentRef Id="Plink_Component" />
       <ComponentRef Id="PSCP_Component" />
+      <ComponentRef Id="KiduPuTTYtel_Component" />
+      <?ifdef HelpFilePath ?>
       <ComponentRef Id="HelpFile_Component" />
-      <ComponentRef Id="Website_Component" />
+      <?endif?>
       <ComponentRef Id="LICENCE_Component" />
       <ComponentRef Id="README_Component" />
       <ComponentRef Id="ProgramMenuDir" />
     </Feature>
     <Feature Id="DesktopFeature" Level="2" Absent="allow" AllowAdvertise="no"
-             Title="Add shortcut to PuTTY on the Desktop">
+             Title="Add shortcut to KiduPuTTY on the Desktop">
       <ComponentRef Id="Desktop_Shortcut_Component" />
     </Feature>
-    <Feature Id="PathFeature" Level="1" Absent="allow" AllowAdvertise="no"
+    <Feature Id="PathFeature" Level="2" Absent="allow" AllowAdvertise="no"
              Title="Put install directory on the PATH for command prompts">
       <ComponentRef Id="Path_Component" />
     </Feature>
-    <Feature Id="PPKFeature" Level="1" Absent="allow" AllowAdvertise="no"
-             Title="Associate .PPK files with PuTTYgen and Pageant">
+    <Feature Id="PPKFeature" Level="2" Absent="allow" AllowAdvertise="no"
+             Title="Add .ppk menu commands for KiduPuTTYgen and KiduPageant">
       <ComponentRef Id="PPK_Assoc_Component" />
     </Feature>
 
@@ -543,7 +403,6 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
 
       <Publish Dialog="FeaturesDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg">Installed</Publish>
       <Publish Dialog="FeaturesDlg" Control="Back" Event="NewDialog" Value="InstallDirDlg">NOT Installed</Publish>
-      <Publish Dialog="FeaturesDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
 
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="InstallDirDlg" Order="1">NOT Installed</Publish>
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" Order="2">Installed AND NOT PATCH</Publish>
@@ -557,7 +416,7 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
 
 <?if $(var.DllOk) = yes ?>
       <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction"
-               Value="LaunchApplication">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed</Publish>
+               Value="LaunchApplication">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed and NOT ACTION = "ADMIN"</Publish>
 <?endif ?>
 
       <!--
@@ -586,12 +445,11 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
 
 <?if $(var.DllOk) = yes ?>
     <!--
-        Offer to display README after installation.
+        Offer to launch KiduPuTTY after installation.
     -->
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT"
-              Value="View README file" />
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
-    <Property Id="WixShellExecTarget" Value="[#README_File]" />
+              Value="Launch KiduPuTTY" />
+    <Property Id="WixShellExecTarget" Value="[#PuTTY_File]" />
     <CustomAction Id="LaunchApplication" BinaryKey="WixCA"
                   DllEntry="WixShellExec" Impersonate="yes" />
 <?endif ?>
@@ -601,19 +459,10 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
          to alter the setting of the latter. -->
     <Property Id="WIXUI_INSTALLDIR" Value="INSTALLDIR" />
 
-    <!--
-        Include my custom installer artwork, created in Buildscr.
-    -->
-    <WixVariable Id="WixUIDialogBmp" Value="msidialog.bmp" />
-    <WixVariable Id="WixUIBannerBmp" Value="msibanner.bmp" />
-
-    <!--
-        Set the icon that will show up in Add/Remove Programs.
-
-        http://www.codeproject.com/Articles/43564/WiX-Tricks says that
-        for some weird reason the Id of this icon has to end in .exe.
-    -->
-    <Icon Id="installericon.exe" SourceFile="puttyins.ico" />
+    <Icon Id="installericon.exe" SourceFile="putty.ico" />
+    <Icon Id="keygenicon.exe" SourceFile="puttygen.ico" />
+    <Icon Id="pageanticon.exe" SourceFile="pageant.ico" />
+    <Icon Id="sftpicon.exe" SourceFile="pscp.ico" />
     <Property Id="ARPPRODUCTICON" Value="installericon.exe" />
 
   </Product>

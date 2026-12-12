@@ -1,39 +1,27 @@
-PuTTY README
-============
+KiduPuTTY for Windows
+=====================
 
-This is the README file for the PuTTY MSI installer distribution. If
-you're reading this, you've probably just run our installer and
-installed PuTTY on your system.
+Open the KiduPuTTY folder in the Start menu to launch KiduPuTTY,
+KiduPuTTYgen, KiduPageant or KiduPSFTP. The installation directory also
+contains the command-line tools kiduplink.exe and kidupscp.exe, plus
+kiduputtytel.exe. If you enabled the PATH option, open a new command
+prompt to use the tools by name.
 
-What should I do next?
-----------------------
+The desktop shortcut, PATH update and .ppk context menu commands are optional.
+You can remove KiduPuTTY from Windows Settings under Apps. Your saved
+sessions belong to your Windows account and are kept when you uninstall.
 
-If you want to use PuTTY to connect to other computers, or use PSFTP
-to transfer files, you should just be able to run them from the
-Start menu.
+MCP integration
+---------------
 
-If you want to use the command-line file transfer utility PSCP, you
-will need to run this from a Command Prompt or equivalent, because it
-will not do anything useful without command-line options telling it
-what files to copy to and from where. You can do this by just running
-the command 'pscp' from a Command Prompt, if you used the installer's
-option to put the PuTTY installation directory on your PATH.
-Alternatively, you can always run pscp.exe by its full pathname, e.g.
-"C:\Program Files\PuTTY\pscp.exe".
+Open Session > MCP Server in KiduPuTTY and select a startup mode.
+For automatic startup when a coding agent connects, select When an agent
+connects. Register kiduputty-mcp.exe in the installation directory as a
+local stdio server in your agent. Its list_sessions tool returns the names
+of your saved KiduPuTTY sessions. The helper uses .NET Framework 4.x.
 
-(Note that a Command Prompt that was already open before you ran the
-installer will not have inherited the update of PATH.)
+If you use the sign-in startup option, select Disabled before uninstalling
+to remove your startup entry. Update any agent registrations if you move
+the installation.
 
-What do I do if it doesn't work?
---------------------------------
-
-The PuTTY home web site is
-
-    https://www.chiark.greenend.org.uk/~sgtatham/putty/
-
-Here you will find our list of known bugs and pending feature
-requests. If your problem is not listed in there, or in the FAQ, or
-in the manuals, read the Feedback page to find out how to report
-bugs to us. PLEASE read the Feedback page carefully: it is there to
-save you time as well as us. Do not send us one-line bug reports
-telling us `it doesn't work'.
+KiduPuTTY is based on PuTTY. See LICENCE for copyright and licence terms.

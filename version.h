@@ -1,13 +1,9 @@
 /*
- * This header file provides the various versioning-related #defines
- * for a particular PuTTY build.
- *
- * When my automated build system does a full build, Buildscr
- * completely overwrites this file with information derived from the
- * circumstances and type of that build. The information _here_ is
- * default stuff used for local development runs of 'make'.
+ * KiduPuTTY version for direct CMake builds. Upstream Buildscr
+ * generates its own version.h when building PuTTY releases.
  */
 
-#define TEXTVER "Unidentified build"
-#define SSHVER "-Unidentified-Local-Build"
-#define BINARY_VERSION 0,0,0,0
+#define RELEASE 1
+#define TEXTVER "Release 1.0.0"
+#define SSHVER "-KiduPuTTY-1.0.0"
+#define BINARY_VERSION 1,0,0,0
