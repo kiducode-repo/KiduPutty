@@ -106,7 +106,9 @@
              Compressed="yes" SummaryCodepage="1252"
              InstallScope="perMachine" />
 
-    <MajorUpgrade
+    <!-- A refreshed release can have the same public version and a new
+         product code. Remove the previous package inside the transaction. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" Schedule="afterInstallInitialize"
                   DowngradeErrorMessage="A newer version of KiduPuTTY is already installed." />
 
     <!-- Boilerplate -->
@@ -344,8 +346,8 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
         mind you had no business copying the software in the first
         place, and it's not imposing any scary restrictions anyway).
 
-        So what we see below is my own sequence of UI dialogs, all
-        included by reference from the WiX standard set. It's probably
+        The wizard uses the WiX standard dialogs with a custom finish
+        page for the optional session import. It's probably
         most similar to WixUI_InstallDir, but I've removed LicenseDlg
         and included FeaturesDlg.
 
@@ -357,9 +359,16 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
         containing a checkbox for each of the desktop shortcut, the
         PATH addition and the PPK associations.)
     -->
+    <!-- Brand the native fallback, including when Windows disables embedded UI. -->
+    <WixVariable Id="WixUIDialogBmp" Value="setup-panel.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="setup-banner.bmp" />
     <UIRef Id="WixUI_Common" />
 
     <UI>
+<?if $(var.DllOk) = yes ?>
+      <EmbeddedUI Id="KiduSetup" SourceFile="$(var.Builddir)kidu_setup.dll" />
+      <Property Id="KiduTerminalComponent" Value="{$(var.PuTTY_Component_GUID)}" />
+<?endif ?>
       <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
       <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
       <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
@@ -384,7 +393,61 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
       <Publish Dialog="BrowseDlg" Control="OK" Event="SpawnDialog" Value="InvalidDirDlg" Order="4"><![CDATA[NOT WIXUI_DONTVALIDATEPATH AND WIXUI_INSTALLDIR_VALID<>"1"]]></Publish>
 <?endif ?>
 
+<?if $(var.DllOk) = yes ?>
+      <!-- Keep the WiX finish-page layout, with two independent choices. -->
+      <Dialog Id="KiduExitDlg" Width="370" Height="270" Title="[ProductName] Setup">
+        <!-- Sequence the background in the tab chain before the checkboxes,
+             as in WiX's ExitDialog. Otherwise it covers their labels. -->
+        <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234"
+                 TabSkip="no" Disabled="yes" Text="WixUI_Bmp_Dialog" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="50"
+                 Transparent="yes" NoPrefix="yes"
+                 Text="{\WixUI_Font_Bigger}Completed the [ProductName] Setup Wizard" />
+        <Control Id="Description" Type="Text" X="135" Y="75" Width="220" Height="25"
+                 Transparent="yes" Text="Click Finish to close Setup." />
+        <Control Id="CopySessions" Type="CheckBox" X="135" Y="106" Width="220" Height="18"
+                 Property="KiduCopySessions" CheckBoxValue="1" Hidden="yes"
+                 Text="&amp;Copy saved sessions from PuTTY">
+          <Condition Action="show">KiduHasSessions AND NOT Installed AND ACTION &lt;&gt; "ADMIN"</Condition>
+        </Control>
+        <Control Id="CopyInfo" Type="Text" X="146" Y="127" Width="204" Height="32"
+                 Transparent="yes" Hidden="yes"
+                 Text="Existing KiduPuTTY sessions are kept. Your original PuTTY sessions stay unchanged.">
+          <Condition Action="show">KiduHasSessions AND NOT Installed AND ACTION &lt;&gt; "ADMIN"</Condition>
+        </Control>
+        <Control Id="Launch" Type="CheckBox" X="135" Y="162" Width="220" Height="18"
+                 Property="WIXUI_EXITDIALOGOPTIONALCHECKBOX" CheckBoxValue="1" Hidden="yes"
+                 Text="&amp;Launch KiduPuTTY">
+          <Condition Action="show">NOT Installed AND ACTION &lt;&gt; "ADMIN"</Condition>
+        </Control>
+        <Control Id="CopyError" Type="Text" X="135" Y="187" Width="220" Height="40"
+                 Transparent="yes" Hidden="yes"
+                 Text="Some sessions could not be copied. Click Finish to retry, or clear the copy option to continue.">
+          <Condition Action="show">KiduShowError AND KiduCopySessions</Condition>
+          <Condition Action="hide">NOT KiduCopySessions</Condition>
+        </Control>
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17"
+                 Disabled="yes" Text="&amp;Back" />
+        <Control Id="Finish" Type="PushButton" X="236" Y="243" Width="56" Height="17"
+                 Default="yes" Text="&amp;Finish">
+          <Publish Event="DoAction" Value="CopyPuTTYSessions" Order="1">
+            KiduCopySessions AND KiduHasSessions AND NOT Installed AND ACTION &lt;&gt; "ADMIN"
+          </Publish>
+          <!-- A property event refreshes conditions on the current dialog. -->
+          <Publish Property="KiduShowError" Value="1" Order="2">KiduCopySessions AND KiduCopyFailed</Publish>
+          <Publish Event="DoAction" Value="LaunchApplication" Order="3">
+            WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed AND ACTION &lt;&gt; "ADMIN"
+            AND NOT (KiduCopySessions AND KiduCopyFailed)
+          </Publish>
+          <Publish Event="EndDialog" Value="Return" Order="4">NOT (KiduCopySessions AND KiduCopyFailed)</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17"
+                 Cancel="yes" Disabled="yes" Text="Cancel" />
+      </Dialog>
+<?else ?>
       <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999">1</Publish>
+<?endif ?>
 
       <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg">NOT Installed</Publish>
       <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="FeaturesDlg">Installed</Publish>
@@ -414,11 +477,6 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
       <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
       <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg">1</Publish>
 
-<?if $(var.DllOk) = yes ?>
-      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction"
-               Value="LaunchApplication">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed and NOT ACTION = "ADMIN"</Publish>
-<?endif ?>
-
       <!--
           This ARPNOMODIFY flag prohibits changing the set of
           installed features, which would otherwise be possible by
@@ -444,11 +502,24 @@ https://msdn.microsoft.com/en-us/library/windows/desktop/dd391569(v=vs.85).aspx
     </UI>
 
 <?if $(var.DllOk) = yes ?>
-    <!--
-        Offer to launch KiduPuTTY after installation.
-    -->
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT"
-              Value="Launch KiduPuTTY" />
+    <!-- Run in the interactive user's UI sequence only, never during a
+         silent installation, rollback, repair or removal. -->
+    <Binary Id="KiduImport" SourceFile="$(var.Builddir)kidu_import.dll" />
+    <CustomAction Id="FindPuTTYSessions" BinaryKey="KiduImport"
+                  DllEntry="FindPuTTYSessions" Impersonate="yes" />
+    <CustomAction Id="CopyPuTTYSessions" BinaryKey="KiduImport"
+                  DllEntry="CopyPuTTYSessions" Impersonate="yes" />
+    <CustomAction Id="CancelKiduSetup" BinaryKey="KiduImport"
+                  DllEntry="CancelKiduSetup" Impersonate="yes" />
+    <InstallUISequence>
+      <Custom Action="CancelKiduSetup" Sequence="1">KiduSetupCancelled</Custom>
+      <Show Dialog="UserExit" OnExit="cancel">NOT KiduSetupCancelled</Show>
+      <Custom Action="FindPuTTYSessions" After="CostFinalize">UILevel = 5 AND NOT Installed AND ACTION &lt;&gt; "ADMIN"</Custom>
+      <Show Dialog="KiduExitDlg" OnExit="success">1</Show>
+    </InstallUISequence>
+    <AdminUISequence>
+      <Show Dialog="KiduExitDlg" OnExit="success">1</Show>
+    </AdminUISequence>
     <Property Id="WixShellExecTarget" Value="[#PuTTY_File]" />
     <CustomAction Id="LaunchApplication" BinaryKey="WixCA"
                   DllEntry="WixShellExec" Impersonate="yes" />

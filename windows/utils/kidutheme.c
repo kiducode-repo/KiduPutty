@@ -154,7 +154,7 @@ static LRESULT CALLBACK groupbox_proc(HWND ctl, UINT msg, WPARAM wp, LPARAM lp)
         HFONT oldf = font ? (HFONT)SelectObject(dc, font) : NULL;
 
         int len = GetWindowTextLengthW(ctl);
-        wchar_t *text = len > 0 ? snewn(len + 1, wchar_t) : NULL;
+        wchar_t *text = len > 0 ? calloc((size_t)len + 1, sizeof(*text)) : NULL;
         if (text)
             GetWindowTextW(ctl, text, len + 1);
 
@@ -211,7 +211,7 @@ static LRESULT CALLBACK groupbox_proc(HWND ctl, UINT msg, WPARAM wp, LPARAM lp)
                       DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
         }
 
-        sfree(text);
+        free(text);
         if (oldf)
             SelectObject(dc, oldf);
         EndPaint(ctl, &ps);
@@ -236,11 +236,15 @@ static LRESULT CALLBACK caption_proc(HWND ctl, UINT msg, WPARAM wp, LPARAM lp)
     int length = GetWindowTextLengthW(ctl);
     if (!length)
         return result;
-    HDC dc = msg == WM_PRINTCLIENT ? (HDC)wp : GetDC(ctl);
-    if (!dc)
+    wchar_t *text = calloc((size_t)length + 1, sizeof(*text));
+    if (!text)
         return result;
+    HDC dc = msg == WM_PRINTCLIENT ? (HDC)wp : GetDC(ctl);
+    if (!dc) {
+        free(text);
+        return result;
+    }
     int saved = SaveDC(dc);
-    wchar_t *text = snewn(length + 1, wchar_t);
     GetWindowTextW(ctl, text, length + 1);
     HFONT font = (HFONT)SendMessage(ctl, WM_GETFONT, 0, 0);
     if (font)
@@ -273,7 +277,7 @@ static LRESULT CALLBACK caption_proc(HWND ctl, UINT msg, WPARAM wp, LPARAM lp)
         DeleteObject(fpen);
     }
     RestoreDC(dc, saved);
-    sfree(text);
+    free(text);
     if (msg == WM_PAINT)
         ReleaseDC(ctl, dc);
     return result;
@@ -366,8 +370,8 @@ static LRESULT CALLBACK pushbtn_proc(HWND ctl, UINT msg, WPARAM wp, LPARAM lp)
         }
 
         int len = GetWindowTextLengthW(ctl);
-        if (len > 0) {
-            wchar_t *text = snewn(len + 1, wchar_t);
+        wchar_t *text = len > 0 ? calloc((size_t)len + 1, sizeof(*text)) : NULL;
+        if (text) {
             GetWindowTextW(ctl, text, len + 1);
             HFONT font = (HFONT)SendMessage(ctl, WM_GETFONT, 0, 0);
             HFONT oldf = font ? (HFONT)SelectObject(dc, font) : NULL;
@@ -381,7 +385,7 @@ static LRESULT CALLBACK pushbtn_proc(HWND ctl, UINT msg, WPARAM wp, LPARAM lp)
             DrawTextW(dc, text, len, &rc, format);
             if (oldf)
                 SelectObject(dc, oldf);
-            sfree(text);
+            free(text);
         }
 
         EndPaint(ctl, &ps);

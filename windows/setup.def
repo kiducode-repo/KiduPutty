@@ -1,0 +1,4 @@
+EXPORTS
+    InitializeEmbeddedUI
+    EmbeddedUIHandler
+    ShutdownEmbeddedUI

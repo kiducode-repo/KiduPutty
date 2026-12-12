@@ -11,6 +11,19 @@ The desktop shortcut, PATH update and .ppk context menu commands are optional.
 You can remove KiduPuTTY from Windows Settings under Apps. Your saved
 sessions belong to your Windows account and are kept when you uninstall.
 
+Copying PuTTY sessions
+----------------------
+
+If Setup finds saved PuTTY sessions for your Windows account, you can
+select "Copy saved sessions from PuTTY" on the last page. This option
+starts unchecked. Click Finish to copy the sessions, whether or not you
+also select "Launch KiduPuTTY".
+
+Setup skips names already in KiduPuTTY and leaves PuTTY unchanged.
+It copies named session settings, including any saved proxy credentials
+and key file paths. Default Settings, cached host keys and the key files
+themselves stay where they are.
+
 MCP integration
 ---------------
 

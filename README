@@ -78,3 +78,16 @@ The Windows build enables MCP when it finds the .NET Framework C# compiler
 or Mono mcs. Pass -DKIDU_MCP=ON to require the feature at configure time.
 The GUI and helper must be deployed together. For a deliberately MCP-free
 WiX installer, build with -DKIDU_MCP=OFF and pass -dKiduNoMCP=yes to candle.
+
+Windows x64 installer
+---------------------
+
+After building all x64 CMake targets, run the following from PowerShell
+with the path to your build directory and the WiX 3 tools.
+
+  .\windows\build-msi.ps1 -BuildDir .\build -WixBin C:\Tools\WiX\bin
+
+The script uses the executable version for the MSI and checks that the
+suite matches. An updated installer can replace a previous installation
+with the same version. The last page offers to copy named PuTTY sessions
+for the current user, leaving matching KiduPuTTY profiles unchanged.

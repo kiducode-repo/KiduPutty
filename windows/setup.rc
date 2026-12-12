@@ -1,0 +1,30 @@
+#include <windows.h>
+#include "setup-ids.h"
+
+IDI_SETUP ICON "putty.ico"
+
+IDD_SETUP DIALOGEX 0, 0, 342, 237
+STYLE DS_SETFONT | DS_CENTER | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "KiduPuTTY Setup"
+FONT 10, "Segoe UI"
+BEGIN
+    CONTROL "", IDC_LOGO, "Static", SS_ICON | SS_CENTERIMAGE | SS_REALSIZEIMAGE, 14, 8, 23, 24
+    LTEXT "KiduPuTTY", IDC_BRAND, 42, 13, 150, 16
+    RTEXT "", IDC_VERSION, 202, 14, 122, 13
+    LTEXT "", IDC_HEADING, 18, 45, 306, 22
+    LTEXT "", IDC_DESCRIPTION, 18, 70, 306, 24
+    LTEXT "Installation &folder", IDC_LOCATION, 18, 97, 300, 12
+    EDITTEXT IDC_PATH, 18, 112, 238, 17, ES_AUTOHSCROLL
+    PUSHBUTTON "&Browse...", IDC_BROWSE, 262, 111, 62, 19
+    AUTOCHECKBOX "Create a &desktop shortcut", IDC_DESKTOP, 18, 138, 306, 13
+    AUTOCHECKBOX "Add the command-line tools to &PATH", IDC_ADD_PATH, 18, 155, 306, 13
+    AUTOCHECKBOX "Add KiduPuTTYgen and KiduPageant to the .ppk file &menu", IDC_PPK, 18, 172, 306, 13
+    CONTROL "", IDC_PROGRESS, "msctls_progress32", 0, 18, 109, 306, 6
+    AUTOCHECKBOX "&Copy saved sessions from PuTTY", IDC_COPY, 18, 103, 306, 14
+    LTEXT "Only new session names are copied. Your PuTTY sessions stay unchanged.", IDC_COPY_HINT, 30, 120, 287, 24
+    AUTOCHECKBOX "&Launch KiduPuTTY", IDC_LAUNCH, 18, 152, 306, 14
+    LTEXT "", IDC_STATUS, 18, 186, 307, 14, SS_NOPREFIX
+    PUSHBUTTON "&Remove", IDC_REMOVE, 18, 207, 62, 20
+    PUSHBUTTON "Cancel", IDCANCEL, 196, 207, 60, 20
+    DEFPUSHBUTTON "&Install", IDOK, 262, 207, 62, 20
+END

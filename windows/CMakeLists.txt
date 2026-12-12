@@ -118,6 +118,18 @@ target_link_libraries(putty
 set_target_properties(putty PROPERTIES WIN32_EXECUTABLE ON OUTPUT_NAME kiduputty)
 installed_program(putty)
 
+# Embedded in the WiX installer only. The portable apps need no DLL.
+add_library(kidu_import MODULE session-import.c session-import.def)
+set_target_properties(kidu_import PROPERTIES
+  PREFIX "" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+target_link_libraries(kidu_import PRIVATE msi advapi32)
+
+add_library(kidu_setup MODULE
+  setup.c setup.rc setup.def session-import.c utils/kidutheme.c)
+set_target_properties(kidu_setup PROPERTIES
+  PREFIX "" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+target_link_libraries(kidu_setup PRIVATE msi comctl32 shell32 ole32 advapi32)
+
 # The Windows helper runs on the inbox .NET Framework. Cross builds can
 # provide Mono's mcs via KIDU_MCP_COMPILER.
 find_program(KIDU_MCP_COMPILER NAMES csc.exe mcs
