@@ -422,6 +422,7 @@ struct dlgcontrol {
              * line, with a horizontal scrollbar if necessary.
              */
             bool wrap;
+            unsigned int viewlines; /* Windows: scrollable read-only preview */
         } text;
     };
 };

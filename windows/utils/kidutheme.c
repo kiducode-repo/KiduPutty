@@ -764,10 +764,14 @@ static LRESULT CALLBACK accent_proc(HWND ctl, UINT msg, WPARAM wp, LPARAM lp)
                 ReleaseDC(ctl, dc);
         }
     }
-    if ((msg == WM_NCPAINT || msg == WM_SETFOCUS || msg == WM_KILLFOCUS ||
-         msg == WM_PAINT) &&
-        (GetWindowLongPtr(ctl, GWL_EXSTYLE) & WS_EX_CLIENTEDGE)) {
-        HDC dc = GetWindowDC(ctl);
+    /* The drop-down list is a separate WS_BORDER popup. Its selected row
+     * is owner-drawn, but Windows paints its one-pixel non-client frame. */
+    bool combo_popup = has_cls && !_stricmp(cls, "ComboLBox");
+    bool print_frame = combo_popup && msg == WM_PRINT && (lp & PRF_NONCLIENT);
+    if ((print_frame || msg == WM_NCPAINT || msg == WM_SETFOCUS ||
+         msg == WM_KILLFOCUS || msg == WM_PAINT) &&
+        (combo_popup || (GetWindowLongPtr(ctl, GWL_EXSTYLE) & WS_EX_CLIENTEDGE))) {
+        HDC dc = print_frame ? (HDC)wp : GetWindowDC(ctl);
         if (dc) {
             RECT wr;
             GetWindowRect(ctl, &wr);
@@ -775,7 +779,7 @@ static LRESULT CALLBACK accent_proc(HWND ctl, UINT msg, WPARAM wp, LPARAM lp)
             bool focused = (GetFocus() == ctl);
 
             bool is_tree = has_cls && !_stricmp(cls, WC_TREEVIEWA);
-            COLORREF bcol = is_tree ? KIDU_BORDER
+            COLORREF bcol = combo_popup ? KIDU_ACCENT : is_tree ? KIDU_BORDER
                                     : (focused ? KIDU_ACCENT : KIDU_BORDER);
 
             HPEN outer = CreatePen(PS_SOLID, 1, bcol);
@@ -783,14 +787,17 @@ static LRESULT CALLBACK accent_proc(HWND ctl, UINT msg, WPARAM wp, LPARAM lp)
             HGDIOBJ ob = SelectObject(dc, GetStockObject(NULL_BRUSH));
             HGDIOBJ op = SelectObject(dc, outer);
             Rectangle(dc, brc.left, brc.top, brc.right, brc.bottom);
-            SelectObject(dc, inner);
-            InflateRect(&brc, -1, -1);
-            Rectangle(dc, brc.left, brc.top, brc.right, brc.bottom);
+            if (!combo_popup) {
+                SelectObject(dc, inner);
+                InflateRect(&brc, -1, -1);
+                Rectangle(dc, brc.left, brc.top, brc.right, brc.bottom);
+            }
             SelectObject(dc, ob);
             SelectObject(dc, op);
             DeleteObject(outer);
             DeleteObject(inner);
-            ReleaseDC(ctl, dc);
+            if (!print_frame)
+                ReleaseDC(ctl, dc);
         }
     }
     if (msg == WM_SETFOCUS || msg == WM_KILLFOCUS || msg == BM_SETCHECK ||
@@ -810,6 +817,11 @@ static BOOL CALLBACK apply_control_colours(HWND ctl, LPARAM unused)
     char cls[64];
     if (!GetClassNameA(ctl, cls, sizeof(cls)))
         return TRUE;
+
+    if (!_stricmp(cls, "ComboLBox") && p_DwmSetWindowAttribute) {
+        COLORREF border = KIDU_ACCENT;
+        p_DwmSetWindowAttribute(ctl, DWMWA_BORDER_COLOR, &border, sizeof(border));
+    }
 
     if (p_SetWindowTheme) {
         if (!_stricmp(cls, "COMBOBOX"))

@@ -94,7 +94,7 @@ internal static class KiduMcp
 
     static void Start()
     {
-        if (Startup() == Mode.Disabled) throw new InvalidOperationException("Enable a startup mode first.");
+        if (Startup() == Mode.Disabled) throw new IOException("Enable a startup mode first.");
         if (Running()) return;
         using (var child = Process.Start(new ProcessStartInfo(Exe, "--daemon") {
             UseShellExecute = false, CreateNoWindow = true,
@@ -193,28 +193,55 @@ internal static class KiduMcp
         return ch < 0 && line.Length == 0 ? null : line.ToString();
     }
 
-    static int Bridge()
+    static string Forward(string request)
     {
         Mode mode = Startup();
-        if (mode == Mode.Disabled) throw new InvalidOperationException("MCP is disabled in KiduPuTTY settings.");
+        if (mode == Mode.Disabled) throw new IOException("MCP is disabled in KiduPuTTY settings.");
         if (mode != Mode.Manual) Start();
         using (var pipe = new NamedPipeClientStream(".", Name, PipeDirection.InOut, PipeOptions.None,
                                                     TokenImpersonationLevel.Identification)) {
             pipe.Connect(3000);
-            using (var input = new StreamReader(Console.OpenStandardInput(), Utf8))
-            using (var output = new StreamWriter(Console.OpenStandardOutput(), Utf8) { AutoFlush = true, NewLine = "\n" })
             using (var reader = new StreamReader(pipe, Utf8))
             using (var writer = new StreamWriter(pipe, Utf8) { AutoFlush = true, NewLine = "\n" }) {
-                string request;
-                while ((request = ReadLine(input)) != null) {
-                    writer.WriteLine(request);
-                    string response = reader.ReadLine();
-                    if (response == null) throw new IOException("The background server stopped.");
-                    if (response.Length != 0) output.WriteLine(response);
-                }
+                writer.WriteLine(request);
+                string response = reader.ReadLine();
+                if (response == null) throw new IOException("The background server stopped.");
+                return response;
             }
-            return 0;
         }
+    }
+
+    static string Unavailable(string request)
+    {
+        var json = new JavaScriptSerializer { MaxJsonLength = MaxLine };
+        object parsed;
+        try { parsed = json.DeserializeObject(request); }
+        catch (ArgumentException) { return json.Serialize(Error(null, -32700, "Parse error")); }
+        catch (InvalidOperationException) { return json.Serialize(Error(null, -32700, "Parse error")); }
+        var fields = parsed as Dictionary<string, object>;
+        if (Field(fields, "jsonrpc") as string != "2.0" || !(Field(fields, "method") is string))
+            return json.Serialize(Error(Field(fields, "id"), -32600, "Invalid request"));
+        if (!fields.ContainsKey("id")) return "";
+        return json.Serialize(Error(fields["id"], -32000,
+            "KiduPuTTY MCP is unavailable. Check Session > MCP Server and retry."));
+    }
+
+    static int Bridge()
+    {
+        using (var input = new StreamReader(Console.OpenStandardInput(), Utf8))
+        using (var output = new StreamWriter(Console.OpenStandardOutput(), Utf8) { AutoFlush = true, NewLine = "\n" }) {
+            string request;
+            while ((request = ReadLine(input)) != null) {
+                // The daemon is stateless. Connect per message so replacing it
+                // between requests never invalidates the agent's stdio session.
+                string response;
+                try { response = Forward(request); }
+                catch (IOException) { response = Unavailable(request); }
+                catch (TimeoutException) { response = Unavailable(request); }
+                if (response.Length != 0) output.WriteLine(response);
+            }
+        }
+        return 0;
     }
 
     static object Error(object id, int code, string message)

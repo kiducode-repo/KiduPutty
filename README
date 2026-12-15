@@ -59,15 +59,12 @@ At Windows sign-in starts it immediately and registers it for future logins.
 Selecting Disabled stops the server and removes its startup registration.
 Closing the GUI or disconnecting an agent leaves the daemon running.
 
-Register kiduputty-mcp.exe beside kiduputty.exe as a local stdio server
-in each coding agent. For Codex, substitute your installation path:
-
-  codex mcp add kiduputty -- "C:\Tools\KiduPuTTY\kiduputty-mcp.exe"
-
-In Antigravity IDE, open MCP Servers > Manage MCP Servers > View raw config.
-Merge this entry into the existing mcpServers object:
-
-  "kiduputty": { "command": "C:/Tools/KiduPuTTY/kiduputty-mcp.exe" }
+Under Agent connection, choose your agent and click Copy to clipboard.
+The preview includes the path to the helper beside the running KiduPuTTY.
+Merge the snippet into the indicated configuration, keeping existing server
+entries. For an agent with a local stdio setup form, choose Other local
+stdio client and paste the path into its command field. The helper uses
+your Windows login and requires no API key.
 
 Ask the agent to list saved KiduPuTTY sessions. The list_sessions tool
 reads saved profile names from the current user's registry. Each client

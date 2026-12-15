@@ -1527,7 +1527,22 @@ void winctrl_layout(struct dlgparam *dp, struct winctrls *wc,
          */
         switch (ctrl->type) {
           case CTRL_TEXT:
-            if (ctrl->text.wrap) {
+            if (ctrl->text.viewlines) {
+                RECT r = { GAPBETWEEN + pos.xoff, pos.ypos, pos.width,
+                           EDITHEIGHT + (ctrl->text.viewlines-1)*STATICHEIGHT };
+                num_ids = 1;
+                pos.ypos += r.bottom + GAPBETWEEN;
+                if (pos.hwnd) {
+                    MapDialogRect(pos.hwnd, &r);
+                    HWND edit = CreateWindowExW(
+                        WS_EX_CLIENTEDGE, L"EDIT", L"",
+                        WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL |
+                        ES_MULTILINE | ES_READONLY,
+                        r.left, r.top, r.right, r.bottom, pos.hwnd,
+                        (HMENU)(ULONG_PTR)base_id, hinst, NULL);
+                    SendMessage(edit, WM_SETFONT, pos.font, FALSE);
+                }
+            } else if (ctrl->text.wrap) {
                 char *wrapped, *escaped;
                 int lines;
                 num_ids = 1;
@@ -2370,11 +2385,16 @@ void dlg_listbox_select(dlgcontrol *ctrl, dlgparam *dp, int index)
     SendDlgItemMessage(dp->hwnd, c->base_id+1, msg, index, 0);
 }
 
-void dlg_text_set(dlgcontrol *ctrl, dlgparam *dp, char const *text)
+HWND dlg_text_hwnd(dlgcontrol *ctrl, dlgparam *dp)
 {
     struct winctrl *c = dlg_findbyctrl(dp, ctrl);
     assert(c && c->ctrl->type == CTRL_TEXT);
-    SetDlgItemText(dp->hwnd, c->base_id, text);
+    return GetDlgItem(dp->hwnd, c->base_id);
+}
+
+void dlg_text_set(dlgcontrol *ctrl, dlgparam *dp, char const *text)
+{
+    SetWindowText(dlg_text_hwnd(ctrl, dp), text);
 }
 
 void dlg_label_change(dlgcontrol *ctrl, dlgparam *dp, char const *text)

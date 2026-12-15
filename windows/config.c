@@ -42,29 +42,145 @@ static void variable_pitch_handler(dlgcontrol *ctrl, dlgparam *dlg,
 
 #ifdef KIDU_MCP
 /* All actions use the helper beside this executable, independent of PATH. */
-static DWORD mcp_command(const wchar_t *args)
+static wchar_t *mcp_helper_path(void)
 {
     wchar_t *path = snewn(32768, wchar_t);
-    DWORD length = GetModuleFileNameW(NULL, path, 32768), result = 2;
+    DWORD length = GetModuleFileNameW(NULL, path, 32768);
     if (length && length < 32768) {
         wchar_t *leaf = wcsrchr(path, L'\\');
-        if (leaf && (size_t)(leaf - path) + 18 < 32768) {
-            wcscpy(leaf + 1, L"kiduputty-mcp.exe");
-            STARTUPINFOW si = { sizeof(si) };
-            PROCESS_INFORMATION pi;
-            wchar_t cmd[64] = L"kiduputty-mcp.exe ";
-            wcscat(cmd, args);
-            if (CreateProcessW(path, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW,
-                               NULL, NULL, &si, &pi)) {
-                if (WaitForSingleObject(pi.hProcess, 8000) == WAIT_OBJECT_0)
-                    GetExitCodeProcess(pi.hProcess, &result);
-                CloseHandle(pi.hProcess);
-                CloseHandle(pi.hThread);
-            }
+        if (leaf) {
+            leaf[1] = 0;
+            wchar_t *helper = dupwcscat(path, L"kiduputty-mcp.exe");
+            sfree(path);
+            return helper;
         }
     }
     sfree(path);
+    return NULL;
+}
+
+static DWORD mcp_command(const wchar_t *args)
+{
+    DWORD result = 2;
+    wchar_t *path = mcp_helper_path();
+    if (!path)
+        return result;
+    STARTUPINFOW si = { sizeof(si) };
+    PROCESS_INFORMATION pi;
+    wchar_t *cmd = dupwcscat(L"kiduputty-mcp.exe ", args);
+    if (CreateProcessW(path, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW,
+                       NULL, NULL, &si, &pi)) {
+        if (WaitForSingleObject(pi.hProcess, 8000) == WAIT_OBJECT_0)
+            GetExitCodeProcess(pi.hProcess, &result);
+        CloseHandle(pi.hProcess);
+        CloseHandle(pi.hThread);
+    }
+    sfree(cmd);
+    sfree(path);
     return result;
+}
+
+enum mcp_format {
+    MCP_JSON, MCP_TOML, MCP_VSCODE, MCP_ZED, MCP_OPENCODE, MCP_CONTINUE, MCP_PATH
+};
+static const struct {
+    const char *agent, *destination;
+    enum mcp_format format;
+} mcp_clients[] = {
+    { "Antigravity IDE", "MCP Servers > Manage > View raw config", MCP_JSON },
+    { "Codex", "Add this table to ~/.codex/config.toml", MCP_TOML },
+    { "Claude Code", "Merge into the project's .mcp.json", MCP_JSON },
+    { "Claude Desktop", "Settings > Developer > Edit Config", MCP_JSON },
+    { "Cursor", "Merge into .cursor/mcp.json", MCP_JSON },
+    { "Gemini CLI", "Merge into ~/.gemini/settings.json", MCP_JSON },
+    { "VS Code / GitHub Copilot", "Merge into .vscode/mcp.json", MCP_VSCODE },
+    { "Windsurf", "MCP Servers > View raw config", MCP_JSON },
+    { "Cline", "Merge into cline_mcp_settings.json", MCP_JSON },
+    { "Zed", "Merge into Zed settings.json", MCP_ZED },
+    { "OpenCode v2", "Merge into opencode.jsonc", MCP_OPENCODE },
+    { "Continue", "Save as .continue/mcpServers/kiduputty.yaml", MCP_CONTINUE },
+    { "Other local stdio client", "Paste into Command. Leave arguments empty.", MCP_PATH },
+};
+
+static wchar_t *mcp_snippet(enum mcp_format format)
+{
+    wchar_t *path = mcp_helper_path();
+    if (!path || format == MCP_PATH)
+        return path;
+
+    /* Windows file names exclude quotes and control characters. Escape
+     * separators in JSON, TOML and YAML double-quoted strings. */
+    wchar_t *escaped = snewn(2*wcslen(path) + 1, wchar_t), *out = escaped;
+    for (const wchar_t *p = path; *p; p++) {
+        if (*p == L'\\')
+            *out++ = L'\\';
+        *out++ = *p;
+    }
+    *out = 0;
+    wchar_t *snippet;
+    if (format == MCP_TOML) {
+        snippet = dupwcscat(L"[mcp_servers.kiduputty]\r\ncommand = \"", escaped, L"\"");
+    } else if (format == MCP_CONTINUE) {
+        snippet = dupwcscat(L"name: KiduPuTTY\r\nversion: 1.0.0\r\nschema: v1\r\n"
+                            L"mcpServers:\r\n  - name: kiduputty\r\n    command: \"",
+                            escaped, L"\"");
+    } else if (format == MCP_OPENCODE) {
+        snippet = dupwcscat(L"{ \"mcp\": { \"servers\": {\r\n"
+                            L"  \"kiduputty\": { \"type\": \"local\",\r\n"
+                            L"    \"command\": [\"", escaped, L"\"] }\r\n} } }");
+    } else {
+        const wchar_t *key = format == MCP_VSCODE ? L"servers" :
+                             format == MCP_ZED ? L"context_servers" : L"mcpServers";
+        snippet = dupwcscat(L"{ \"", key, L"\": {\r\n  \"kiduputty\": {\r\n",
+                            format == MCP_VSCODE ? L"    \"type\": \"stdio\",\r\n" : L"",
+                            L"    \"command\": \"", escaped, L"\"\r\n  }\r\n} }");
+    }
+    sfree(escaped);
+    sfree(path);
+    return snippet;
+}
+
+struct mcp_client_panel {
+    dlgcontrol *agent, *destination, *preview, *copy;
+    int selected;
+};
+
+static void mcp_client_handler(dlgcontrol *ctrl, dlgparam *dlg, void *data, int event)
+{
+    struct mcp_client_panel *panel = ctrl->context.p;
+    if (ctrl == panel->agent && event == EVENT_REFRESH) {
+        dlg_listbox_clear(ctrl, dlg);
+        for (size_t i = 0; i < lenof(mcp_clients); i++)
+            dlg_listbox_add(ctrl, dlg, mcp_clients[i].agent);
+        dlg_listbox_select(ctrl, dlg, panel->selected);
+    } else if (ctrl == panel->agent && event == EVENT_SELCHANGE) {
+        int index = dlg_listbox_index(ctrl, dlg);
+        if (index < 0 || index >= lenof(mcp_clients))
+            return;
+        panel->selected = index;
+    } else if (ctrl == panel->copy && event == EVENT_ACTION) {
+        HWND edit = dlg_text_hwnd(panel->preview, dlg);
+        if (!GetWindowTextLengthW(edit)) {
+            dlg_error_msg(dlg, "Could not locate the KiduPuTTY helper path.");
+            return;
+        }
+        SendMessage(edit, EM_SETSEL, 0, -1);
+        DWORD before = GetClipboardSequenceNumber();
+        SendMessage(edit, WM_COPY, 0, 0);
+        SendMessage(edit, EM_SETSEL, 0, 0);
+        if (GetClipboardSequenceNumber() == before)
+            dlg_error_msg(dlg, "Could not copy the configuration. Try again.");
+        else
+            dlg_label_change(ctrl, dlg, "Copied");
+        return;
+    } else {
+        return;
+    }
+    dlg_text_set(panel->destination, dlg, mcp_clients[panel->selected].destination);
+    wchar_t *text = mcp_snippet(mcp_clients[panel->selected].format);
+    SetWindowTextW(dlg_text_hwnd(panel->preview, dlg), text ? text : L"");
+    sfree(text);
+    dlg_label_change(panel->copy, dlg, "Copy to clipboard");
 }
 
 static void mcp_mode_handler(dlgcontrol *ctrl, dlgparam *dlg, void *data, int event)
@@ -118,9 +234,9 @@ void win_setup_config_box(struct controlbox *b, HWND *hwndp, bool has_help,
         const char *panel = "Session/MCP Server";
         ctrl_settitle(b, panel, "MCP server settings");
         s = ctrl_getset(b, panel, "startup", "Background server");
-        ctrl_text(s, "Changes apply immediately for this Windows user across all sessions.",
+        ctrl_text(s, "Uses your Windows login. No API key required.",
                   HELPCTX(no_help));
-        ctrl_radiobuttons(s, "Startup mode", 'm', 1, HELPCTX(no_help), mcp_mode_handler, I(0),
+        ctrl_radiobuttons(s, "Startup mode", 'm', 2, HELPCTX(no_help), mcp_mode_handler, I(0),
                           "Disabled", I(0), "Manual", I(1),
                           "When an agent connects", I(2), "At Windows sign-in", I(3));
         ctrl_columns(s, 3, 33, 33, 34);
@@ -131,9 +247,15 @@ void win_setup_config_box(struct controlbox *b, HWND *hwndp, bool has_help,
         c = ctrl_pushbutton(s, "Check status", NO_SHORTCUT, HELPCTX(no_help), mcp_action_handler, I(2));
         c->column = 2;
         s = ctrl_getset(b, panel, "clients", "Agent connection");
-        ctrl_text(s, "Choose a local stdio server in your agent and select kiduputty-mcp.exe "
-                  "from the KiduPuTTY folder. The list_sessions tool returns saved session names.",
-                  HELPCTX(no_help));
+        struct mcp_client_panel *client = ctrl_alloc(b, sizeof(*client));
+        client->selected = 0;
+        client->agent = ctrl_droplist(s, "Agent", NO_SHORTCUT, 75,
+                                      HELPCTX(no_help), mcp_client_handler, P(client));
+        client->destination = ctrl_text(s, "", HELPCTX(no_help));
+        client->preview = ctrl_text(s, "", HELPCTX(no_help));
+        client->preview->text.viewlines = 6;
+        client->copy = ctrl_pushbutton(s, "Copy to clipboard", NO_SHORTCUT,
+                                       HELPCTX(no_help), mcp_client_handler, P(client));
     }
 #endif
 

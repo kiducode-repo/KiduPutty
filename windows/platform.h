@@ -623,6 +623,7 @@ bool winctrl_context_help(struct dlgparam *dp, HWND hwnd, int id);
 void dp_init(struct dlgparam *dp);
 void dp_add_tree(struct dlgparam *dp, struct winctrls *tree);
 void dp_cleanup(struct dlgparam *dp);
+HWND dlg_text_hwnd(dlgcontrol *ctrl, struct dlgparam *dp);
 
 /*
  * Exports from config.c.
